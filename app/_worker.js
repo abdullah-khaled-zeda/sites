@@ -179,6 +179,11 @@ async function ownerList(request, env) {
   return json({ pages: Array.isArray(arr) ? arr : [] });
 }
 
+function injectSong(html, src) {
+  const el = `<audio id="mwq-song" src="${src}" preload="none" loop></audio><button id="mwq-song-btn" type="button" aria-label="تشغيل الأغنية" style="position:fixed;inset-inline-end:16px;bottom:16px;z-index:9998;width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(6px)">♪</button><script>(function(){var a=document.getElementById('mwq-song'),b=document.getElementById('mwq-song-btn');if(!a||!b)return;b.addEventListener('click',function(){if(a.paused){a.play();b.textContent='⏸';}else{a.pause();b.textContent='♪';}});})();</script>`;
+  return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, el + '</body>') : html + el;
+}
+
 async function publish(request, env) {
   const files0 = [];
   const body = await request.json();
@@ -187,8 +192,17 @@ async function publish(request, env) {
   if (html.length < 2000 || !/<\/html>/i.test(html)) return json({ error: 'الصفحة لسه مش جاهزة للنشر.' }, 400);
   const limit = await checkLimits(env, request, body);
   if (limit) return json({ error: limit }, 429);
-  const finalHtml = injectGate(html, password);
   const id = slug();
+  let finalHtml = injectGate(html, password);
+  const song = typeof body.song === 'string' && body.song.length > 200 ? body.song : '';
+  let songBytes = null;
+  if (song) {
+    try {
+      songBytes = Uint8Array.from(atob(song.split(',').pop()), (c) => c.charCodeAt(0));
+      if (songBytes.length > 9000000) songBytes = null;
+    } catch (e) { songBytes = null; }
+  }
+  if (songBytes) finalHtml = injectSong(finalHtml, 'song.mp3');
   const photos = Array.isArray(body.photos) ? body.photos.slice(0, 4) : [];
   let url = '';
   photos.forEach((p, i) => {
@@ -197,6 +211,7 @@ async function publish(request, env) {
       if (raw.length < 4000000) url = '' , files0.push({ path: `${id}/img/p${i + 1}.jpg`, bytes: raw, msg: 'img ' + i });
     } catch (e) {}
   });
+  if (songBytes) await ghPut(env, `${id}/song.mp3`, songBytes, 'song ' + id);
   url = await ghPut(env, `${id}/index.html`, new TextEncoder().encode(finalHtml), 'page ' + id);
   for (const f of files0) await ghPut(env, f.path, f.bytes, f.msg);
   await logEntry(env, {
@@ -206,6 +221,7 @@ async function publish(request, env) {
     brief: String(body.brief || '').slice(0, 600),
     password,
     photos: photos.length,
+    song: songBytes ? 1 : 0,
   });
   return json({ url, password });
 }
