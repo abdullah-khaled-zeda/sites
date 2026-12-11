@@ -272,7 +272,7 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
     if(!state.html || state.busy) return;
     state.busy = true; pubBtn.disabled = true; setState('بنشر…');
     try{
-      var res = await call('/api/publish', { html: state.html, password: state.password || pwInput.value.trim() });
+      var res = await call('/api/publish', { html: state.html, brief: state.brief, password: state.password || pwInput.value.trim() });
       state.published = res.url;
       document.getElementById('pubUrl').value = res.url;
       document.getElementById('openBtn').href = res.url;
