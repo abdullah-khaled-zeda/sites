@@ -32,6 +32,13 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (url.pathname === '/api/health') return json({ ok: true });
+    if (url.pathname === '/api/refine' && request.method === 'POST') {
+      try {
+        return await refine(request, env);
+      } catch (e) {
+        return json({ error: String(e && e.message || e) }, 500);
+      }
+    }
     if (url.pathname === '/api/generate' && request.method === 'POST') {
       try {
         return await generate(request, env);
@@ -116,6 +123,40 @@ function stripCode(t) {
 }
 
 /* ---------------- المراجعة ---------------- */
+
+function stripFences(t) {
+  return String(t || '').replace(/^\s*```(?:html)?/i, '').replace(/```\s*$/, '').trim();
+}
+
+async function refine(request, env) {
+  const body = await request.json();
+  const html = String(body.html || '');
+  const note = String(body.note || '').trim().slice(0, 400);
+  const password = String(body.password || '').trim().slice(0, 40) || 'بحبك';
+  if (html.length < 2000) return json({ error: 'الصفحة لسه مش جاهزة.' }, 400);
+  if (note.length < 2) return json({ error: 'اكتب التعديل المطلوب.' }, 400);
+  const limit = await checkLimits(env, request, body);
+  if (limit) return json({ error: limit }, 429);
+  const prompt = `دي صفحة HTML كاملة عملتها لعميل، وهوا عايز تعديل:
+
+«${note}»
+
+عدّل الصفحة زي ما طلب بالظبط، من غير ما تغيّر اللي مش طالبه. حافظ على:
+- البنية والأقسام والكلام العربي اللي مش داخل في التعديل.
+- نفس الهوية (ألوان، خطوط، مزاج) إلا لو التعديل بيطلب تغييرها.
+- كل الصور والموسيقى والحركات الموجودة تفضل شغالة.
+- الموبايل ٣٩٠px، RTL، ومفيش أي طلب خارجي غير Google Fonts.
+
+الصفحة الحالية:
+${html.slice(0, 60000)}
+
+ارجع HTML كامل بس، من غير شرح ومن غير \`\`\`.`;
+  const raw = await gemini(env, prompt, { system: CRAFT, temperature: 0.6, maxTokens: 12000 });
+  const out = stripFences(raw);
+  if (out.length < 2000 || !/<\/html>/i.test(out)) return json({ error: 'التعديل رجع ناقص، جرّب تاني.' }, 502);
+  const finalHtml = injectGate(out, password);
+  return json({ html: finalHtml, problems: validate(finalHtml) });
+}
 
 const GATE_MARK = 'data-mawqe3-gate';
 function injectGate(html, password) {
