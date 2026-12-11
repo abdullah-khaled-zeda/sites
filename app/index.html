@@ -73,16 +73,16 @@ section{padding-block:clamp(48px,10vw,86px);position:relative}
 .door p{color:var(--muted);font-size:13.5px}
 
 /* المعرض */
-.gallery{display:grid;gap:14px}
-.tpl{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);display:block;transition:.35s var(--ease)}
+.gallery{display:grid;gap:16px;grid-template-columns:1fr;min-width:0}
+.tpl{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);display:block;width:100%;min-width:0;transition:.35s var(--ease);text-decoration:none;color:inherit}
 .tpl:hover{transform:translateY(-4px);border-color:rgba(242,170,188,.35)}
-.tpl .shot{aspect-ratio:4/3;overflow:hidden;position:relative}
+.tpl .shot{aspect-ratio:4/3;overflow:hidden;position:relative;width:100%}
 .tpl .shot img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
 .tpl:hover .shot img{transform:scale(1.05)}
 .tpl .meta{padding:14px 16px}
 .tpl .meta b{display:block;font-size:15px}
 .tpl .meta span{font-size:12px;color:var(--muted)}
-.tpl .meta .go{font-size:12px;color:var(--rose);margin-top:6px;display:inline-block}
+.tpl .meta .go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 16px;border-radius:999px;background:rgba(242,170,188,.14);border:1px solid rgba(242,170,188,.4);font-size:13px;font-weight:700;color:var(--rose)}
 
 /* خطوات */
 .steps{display:grid;gap:12px;counter-reset:s}
@@ -150,7 +150,7 @@ footer{border-top:1px solid var(--line);padding-block:26px;text-align:center;fon
 @media(min-width:760px){
  .hero-grid{grid-template-columns:1.05fr .95fr}
  .doors{grid-template-columns:1fr 1fr}
- .gallery{grid-template-columns:repeat(3,1fr)}
+ .gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
  .steps{grid-template-columns:repeat(3,1fr)}
  .row.two{grid-template-columns:1fr 1fr}
  .tool-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
@@ -221,20 +221,20 @@ footer{border-top:1px solid var(--line);padding-block:26px;text-align:center;fon
       <div class="sec-head reveal">
         <span class="kicker">أمثلة</span>
         <h2>شوف الشغل قبل ما تطلب</h2>
-        <p>كل واحدة دي صفحة كاملة شغالة — افتحها على الموبايل وشوف بنفسك.</p>
+        <p>كل واحدة دي صفحة كاملة شغالة — اضغط على أي واحدة تفتحها كاملة على المتصفح، من غير كلمة سر. الأمثلة مفتوحة للتجربة، والباسوورد بيبقى لصفحاتك إنت.</p>
       </div>
       <div class="gallery">
         <a class="tpl reveal" href="https://abdullah-khaled-zeda.github.io/sites/love/" target="_blank" rel="noopener">
           <div class="shot"><img src="img/love.jpg" alt="صفحة حب" loading="lazy" width="800" height="600"></div>
-          <div class="meta"><b>صفحة حب</b><span>باب بكلمة سر · ظرف · لحظات · سر مخبي</span><span class="go">افتح ↗</span></div>
+          <div class="meta"><b>صفحة حب</b><span>باب بكلمة سر · ظرف · لحظات · سر مخبي</span><span class="go">افتح الصفحة ↗</span></div>
         </a>
         <a class="tpl reveal" style="--d:80ms" href="https://abdullah-khaled-zeda.github.io/sites/wedding/" target="_blank" rel="noopener">
           <div class="shot"><img src="img/wedding.jpg" alt="دعوة فرح" loading="lazy" width="800" height="600"></div>
-          <div class="meta"><b>دعوة فرح</b><span>ظرف بيتفتح · عد تنازلي · تأكيد حضور</span><span class="go">افتح ↗</span></div>
+          <div class="meta"><b>دعوة فرح</b><span>ظرف بيتفتح · عد تنازلي · تأكيد حضور</span><span class="go">افتح الصفحة ↗</span></div>
         </a>
         <a class="tpl reveal" style="--d:160ms" href="https://abdullah-khaled-zeda.github.io/sites/birthday/" target="_blank" rel="noopener">
           <div class="shot"><img src="img/birthday.jpg" alt="عيد ميلاد" loading="lazy" width="800" height="600"></div>
-          <div class="meta"><b>عيد ميلاد</b><span>كونفيتي · علبة هدية · أسباب · أمنية</span><span class="go">افتح ↗</span></div>
+          <div class="meta"><b>عيد ميلاد</b><span>كونفيتي · علبة هدية · أسباب · أمنية</span><span class="go">افتح الصفحة ↗</span></div>
         </a>
       </div>
     </div>
@@ -327,7 +327,7 @@ footer{border-top:1px solid var(--line);padding-block:26px;text-align:center;fon
         <h3>جرّبها الأول</h3>
         <p>صفحة واحدة مجانًا عشان تشوف النتيجة بنفسك. لو عجبتك، كلّمنا على واتساب ونظبط الباقي.</p>
         <div class="slot">الباقات والأسعار: هتتحدد قريب — تواصل معانا على واتساب.</div>
-        <div style="margin-top:18px"><a class="btn ghost" href="#tool">ابدأ صفحتك المجانية</a></div>
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="https://wa.me/201043940481?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%B5%D9%81%D8%AD%D8%A9%20%D9%84%D9%85%D9%86%D8%A7%D8%B3%D8%A8%D8%A9%20%F0%9F%92%9D" target="_blank" rel="noopener">كلّمنا على واتساب</a><a class="btn ghost" href="#tool">ابدأ صفحتك المجانية</a></div>
       </div>
     </div>
   </section>
