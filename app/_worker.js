@@ -36,28 +36,28 @@ export default {
       try {
         return await ownerList(request, env);
       } catch (e) {
-        return json({ error: String(e && e.message || e) }, 500);
+        return json({ error: friendly(e) }, e && e.busy ? 429 : 500);
       }
     }
     if (url.pathname === '/api/publish' && request.method === 'POST') {
       try {
         return await publish(request, env);
       } catch (e) {
-        return json({ error: String(e && e.message || e) }, 500);
+        return json({ error: friendly(e) }, e && e.busy ? 429 : 500);
       }
     }
     if (url.pathname === '/api/refine' && request.method === 'POST') {
       try {
         return await refine(request, env);
       } catch (e) {
-        return json({ error: String(e && e.message || e) }, 500);
+        return json({ error: friendly(e) }, e && e.busy ? 429 : 500);
       }
     }
     if (url.pathname === '/api/generate' && request.method === 'POST') {
       try {
         return await generate(request, env);
       } catch (e) {
-        return json({ error: String(e && e.message || e) }, 500);
+        return json({ error: friendly(e) }, e && e.busy ? 429 : 500);
       }
     }
     if (env.ASSETS) return env.ASSETS.fetch(request);
@@ -101,8 +101,17 @@ function offTopic(brief) {
 }
 
 /* ---------------- الموديل ---------------- */
+function friendly(e) {
+  const m = String((e && e.message) || e || '');
+  if (e && e.busy) return 'الخدمة مزحومة دلوقتي (حدود الاستخدام المجانية). استنى دقيقة وجرّب تاني — الشغل اللي عملته محفوظ.';
+  if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return 'حدود الاستخدام المجانية خلصت مؤقتًا. استنى دقيقة وجرّب تاني.';
+  if (/402|403/i.test(m)) return 'مشكلة في مفتاح الخدمة — كلّمنا على واتساب.';
+  return 'حصلت مشكلة مؤقتة. جرّب تاني بعد لحظة.';
+}
+
 async function gemini(env, prompt, { system, jsonMode, temperature = 0.95, maxTokens = 60000 } = {}) {
-  const model = env.MODEL || 'gemini-3.5-flash';
+  const chain = String(env.MODEL || 'gemini-3.5-flash').split(',');
+  if (!chain.length) chain.push('gemini-3.5-flash');
   const body = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: {
@@ -114,16 +123,33 @@ async function gemini(env, prompt, { system, jsonMode, temperature = 0.95, maxTo
   };
   if (system) body.systemInstruction = { parts: [{ text: system }] };
   if (jsonMode) body.generationConfig.responseMimeType = 'application/json';
-  const r = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_KEY}`,
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-  );
-  const d = await r.json();
-  if (!r.ok) throw new Error('Gemini ' + r.status + ': ' + JSON.stringify(d).slice(0, 200));
-  const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
-  const text = parts.map((p) => p.text || '').join('');
-  if (!text.trim()) throw new Error('رد فاضي من الموديل');
-  return text;
+  let lastErr = null;
+  for (const raw of chain) {
+    const model = raw.trim();
+    if (!model) continue;
+    try {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_KEY}`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      );
+      const d = await r.json();
+      if (!r.ok) {
+        lastErr = new Error('model ' + model + ' -> ' + r.status);
+        if (r.status === 429 || r.status === 503 || r.status === 500) continue;
+        throw lastErr;
+      }
+      const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+      const text = parts.map((p) => p.text || '').join('');
+      if (!text.trim()) { lastErr = new Error('empty'); continue; }
+      return text;
+    } catch (e) {
+      lastErr = e;
+      continue;
+    }
+  }
+  const e = new Error('busy');
+  e.busy = true;
+  throw e;
 }
 
 function stripCode(t) {
