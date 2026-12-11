@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120a10">
+<title>موقعك · صفحات حب ومناسبات بتتصمم على مزاجك</title>
+<meta name="description" content="اكتب لمين الصفحة والمناسبة، والذكاء الاصطناعي يصمم صفحة كاملة — صور، موسيقى، حركات، وكلمة سر — على لينك تبعته للي بتحبه.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,700&family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120a10;--bg2:#1a0f17;--ink:#fbf0f4;--muted:#c0a6b2;--rose:#f2aabc;--rose2:#c9677f;--gold:#e9cba3;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--ease:cubic-bezier(.2,.72,.28,1)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.9;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(55% 38% at 88% -6%,rgba(242,170,188,.20),transparent 70%),
+ radial-gradient(45% 32% at 4% 22%,rgba(233,203,163,.10),transparent 70%),
+ radial-gradient(70% 45% at 50% 108%,rgba(201,103,127,.16),transparent 70%)}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:"Amiri",serif;font-weight:700;margin:0;line-height:1.35}
+p{margin:0}
+.wrap{position:relative;z-index:2;width:100%;max-width:1080px;margin-inline:auto;padding-inline:clamp(16px,5vw,36px)}
+.narrow{max-width:680px}
+
+/* header */
+.top{position:fixed;top:0;right:0;left:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:12px clamp(16px,5vw,36px);transition:background .4s,border-color .4s,backdrop-filter .4s;border-bottom:1px solid transparent}
+.top.stuck{background:rgba(18,10,16,.82);backdrop-filter:blur(14px);border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px}
+.brand .mk{width:30px;height:30px;border-radius:9px;background:linear-gradient(140deg,var(--rose2),var(--rose));display:grid;place-items:center;color:#2a0d16;font-family:"Amiri";font-size:17px}
+.top .cta{font-size:13px;font-weight:700;padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,var(--rose2),var(--rose));color:#2a0d16;box-shadow:0 12px 28px -16px rgba(242,170,188,.9)}
+
+/* hero */
+.hero{padding:clamp(96px,18vw,150px) 0 clamp(40px,8vw,70px);position:relative}
+.hero-grid{display:grid;gap:clamp(28px,6vw,54px);align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.5px;color:var(--gold);border:1px solid var(--line);background:rgba(255,255,255,.04);padding:7px 14px;border-radius:999px}
+.hero h1{font-size:clamp(32px,8.5vw,58px);margin-top:16px}
+.hero h1 em{font-style:normal;color:transparent;background:linear-gradient(120deg,var(--gold),var(--rose) 60%,#ffd9e2);-webkit-background-clip:text;background-clip:text}
+.hero .sub{color:var(--muted);font-size:clamp(14px,3.6vw,16.5px);max-width:44ch;margin-top:16px}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:14px;font-family:inherit;font-size:15px;font-weight:700;border:1px solid transparent;cursor:pointer;transition:transform .3s var(--ease),background .3s}
+.btn.primary{background:linear-gradient(135deg,var(--rose2),var(--rose));color:#2a0d16;box-shadow:0 18px 40px -22px rgba(242,170,188,.9)}
+.btn.ghost{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink)}
+.btn:hover{transform:translateY(-2px)}
+.hero-note{font-size:11.5px;color:var(--muted);margin-top:14px}
+
+/* موبايل ديمو */
+.phone{position:relative;width:min(78vw,300px);margin-inline:auto;border-radius:34px;padding:10px;background:linear-gradient(160deg,#2a1822,#1a0f17);border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 80px -40px #000}
+.phone .screen{border-radius:26px;overflow:hidden;background:#1c0f18;aspect-ratio:9/19;position:relative;display:grid;place-items:center;text-align:center;padding:20px}
+.phone .screen .hh{font-family:"Amiri";font-size:clamp(20px,6vw,26px);color:#fff}
+.phone .screen .pp{font-size:11px;color:#c0a6b2;margin-top:8px}
+.phone .screen .inp{margin-top:14px;width:100%;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(0,0,0,.3);color:#fff;font-size:11px;padding:9px;text-align:center;font-family:inherit}
+.phone .screen .bb{margin-top:8px;width:100%;border:0;border-radius:10px;background:linear-gradient(135deg,#c9677f,#f2aabc);color:#2a0d16;font-size:11.5px;font-weight:700;padding:9px;font-family:inherit}
+.petal{position:absolute;width:8px;height:8px;border-radius:50% 50% 50% 0;background:var(--rose);opacity:.5;animation:fall 9s linear infinite}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:0}10%{opacity:.55}100%{transform:translateY(420px) rotate(220deg);opacity:0}}
+
+/* sections */
+section{padding-block:clamp(48px,10vw,86px);position:relative}
+.sec-head{text-align:center;max-width:640px;margin:0 auto clamp(24px,5vw,40px)}
+.kicker{display:block;font-size:11.5px;letter-spacing:2px;color:var(--gold);margin-bottom:10px}
+.sec-head h2{font-size:clamp(24px,6vw,38px)}
+.sec-head p{color:var(--muted);font-size:14.5px;margin-top:10px}
+
+/* الأبواب */
+.doors{display:grid;gap:14px}
+.door{border:1px solid var(--line);border-radius:22px;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));transition:.35s var(--ease);display:block}
+.door:hover{transform:translateY(-4px);border-color:rgba(242,170,188,.4)}
+.door .ic{width:42px;height:42px;border-radius:12px;background:rgba(242,170,188,.14);display:grid;place-items:center;color:var(--rose);margin-bottom:12px}
+.door h3{font-size:20px;margin-bottom:6px}
+.door p{color:var(--muted);font-size:13.5px}
+
+/* المعرض */
+.gallery{display:grid;gap:14px}
+.tpl{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);display:block;transition:.35s var(--ease)}
+.tpl:hover{transform:translateY(-4px);border-color:rgba(242,170,188,.35)}
+.tpl .shot{aspect-ratio:4/3;overflow:hidden;position:relative}
+.tpl .shot img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
+.tpl:hover .shot img{transform:scale(1.05)}
+.tpl .meta{padding:14px 16px}
+.tpl .meta b{display:block;font-size:15px}
+.tpl .meta span{font-size:12px;color:var(--muted)}
+.tpl .meta .go{font-size:12px;color:var(--rose);margin-top:6px;display:inline-block}
+
+/* خطوات */
+.steps{display:grid;gap:12px;counter-reset:s}
+.step{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.step::before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;background:rgba(242,170,188,.16);color:var(--rose);display:grid;place-items:center;font-weight:800;font-size:13px}
+.step b{display:block;font-size:15px}
+.step p{font-size:13px;color:var(--muted)}
+
+/* المراجعة */
+.review-card{border:1px solid rgba(233,203,163,.28);background:linear-gradient(160deg,rgba(233,203,163,.09),rgba(242,170,188,.05));border-radius:22px;padding:clamp(20px,5vw,32px)}
+.review-card h3{font-size:20px;margin-bottom:10px}
+.review-card ul{margin:0;padding-inline-start:18px;color:var(--muted);font-size:13.5px}
+.review-card li{margin-bottom:7px}
+
+/* الأداة */
+.tool{border:1px solid var(--line);border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));padding:clamp(18px,4.5vw,30px);box-shadow:0 30px 70px -50px #000}
+label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+textarea,input[type=text]{width:100%;font-family:inherit;font-size:15px;line-height:1.9;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);outline:none;transition:.25s}
+textarea{min-height:120px;resize:vertical}
+textarea:focus,input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(242,170,188,.13)}
+.row{display:grid;gap:14px;margin-top:14px}
+.hintline{font-size:11.5px;color:var(--muted);margin-top:6px}
+.tool .btn.primary{width:100%;margin-top:18px}
+.status{margin-top:14px;font-size:13.5px;color:var(--muted);min-height:22px;display:flex;align-items:center;gap:8px}
+.spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--rose);animation:spin .9s linear infinite;display:none}
+.busy .spinner{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.log{margin-top:12px;font-size:12px;color:var(--muted);display:none;border:1px dashed var(--line);border-radius:14px;padding:12px 14px;line-height:2}
+.log.on{display:block}
+.log .done{color:#8fe0b8}
+.log .now{color:var(--rose)}
+.result{margin-top:18px;border:1px solid rgba(242,170,188,.35);background:rgba(242,170,188,.07);border-radius:20px;padding:16px;display:none}
+.result.on{display:block;animation:up .6s var(--ease)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.result a{display:block;word-break:break-all;color:var(--rose);font-size:14px;margin:6px 0 12px}
+.preview{margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid var(--line);height:420px;background:#000}
+.preview iframe{width:100%;height:100%;border:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions a,.actions button{flex:1;min-width:120px;text-align:center;font-family:inherit;font-size:13.5px;font-weight:600;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;transition:.25s}
+.actions a:hover,.actions button:hover{background:rgba(255,255,255,.12)}
+.pwline{font-size:12.5px;color:var(--gold);margin-top:8px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.audio-name{font-size:12px;color:var(--rose);margin-top:6px}
+
+/* السعر */
+.price{border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,34px);text-align:center;background:linear-gradient(160deg,rgba(242,170,188,.1),rgba(255,255,255,.02))}
+.price h3{font-size:clamp(22px,5.5vw,30px)}
+.price p{color:var(--muted);font-size:14px;margin-top:10px}
+.price .slot{margin-top:16px;font-size:13px;color:var(--gold);border:1px dashed rgba(233,203,163,.35);border-radius:14px;padding:12px}
+
+/* أسئلة */
+.faq{display:grid;gap:8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:15px 18px;font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--rose);font-size:19px;line-height:1}
+details[open] summary::after{content:"–"}
+details .a{padding:0 18px 16px;color:var(--muted);font-size:13.5px}
+
+footer{border-top:1px solid var(--line);padding-block:26px;text-align:center;font-size:11.5px;color:var(--muted)}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0ms)}
+.reveal.in{opacity:1;transform:none}
+@media(min-width:760px){
+ .hero-grid{grid-template-columns:1.05fr .95fr}
+ .doors{grid-template-columns:1fr 1fr}
+ .gallery{grid-template-columns:repeat(3,1fr)}
+ .steps{grid-template-columns:repeat(3,1fr)}
+ .row.two{grid-template-columns:1fr 1fr}
+ .tool-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <a class="brand" href="#top"><span class="mk">م</span>موقعك</a>
+  <a class="cta" href="#tool">ابدأ صفحتك</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="badge reveal">صفحات حب ومناسبات · بتتصمم على مزاجك</span>
+        <h1 class="reveal" style="--d:70ms">صفحة كاملة<br><em>للي بتحبه</em></h1>
+        <p class="sub reveal" style="--d:140ms">اكتب لمين الصفحة والمناسبة، والذكاء الاصطناعي يصمم صفحة كاملة — صورك، أغنيتك، حركات، وكلمة سر — ويطلعلك لينك تبعته في ثانية.</p>
+        <div class="hero-cta reveal" style="--d:210ms">
+          <a class="btn primary" href="#tool">اعمل صفحتك</a>
+          <a class="btn ghost" href="#gallery">شوف أمثلة</a>
+        </div>
+        <p class="hero-note reveal" style="--d:280ms">مفيش تسجيل. الصفحة بتفضل على لينك ثابت، واللينك صعب التخمين.</p>
+      </div>
+      <div class="phone reveal" style="--d:180ms">
+        <div class="screen">
+          <div class="petal" style="left:20%;animation-delay:0s"></div>
+          <div class="petal" style="left:60%;animation-delay:2.5s"></div>
+          <div class="petal" style="left:82%;animation-delay:4.5s"></div>
+          <div>
+            <div class="hh">المكان ده ليكي</div>
+            <div class="pp">اكتبي الكلمة اللي بينا…</div>
+            <div class="inp">••••</div>
+            <div class="bb">افتح</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="doors">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">طريقتين</span>
+        <h2>ابدأ من تمبليت، أو من الصفر</h2>
+        <p>لو عندك فكرة مش واضحة، اختار شكل عاجبك وعدّله بكلامك. لو عندك فكرة كاملة، اكتبها وأنا أصمم من الأول.</p>
+      </div>
+      <div class="doors">
+        <a class="door reveal" href="#gallery">
+          <span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 4h8v7H3zm10 0h8v7h-8zM3 13h8v7H3zm10 0h8v7h-8z"/></svg></span>
+          <h3>اختار تمبليت جاهز</h3>
+          <p>شوف الأشكال، افتح اللي عاجبك، وقوللي تغيّر إيه — والتعديل بيبقى على مقاسك إنت.</p>
+        </a>
+        <a class="door reveal" style="--d:80ms" href="#tool">
+          <span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 20h4l10-10-4-4L4 16v4zm12.7-12.7 1.6-1.6a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.6 1.6 4 4z"/></svg></span>
+          <h3>اكتب من الصفر</h3>
+          <p>احكي المناسبة والتفاصيل بكلامك، وأنا أصمم صفحة مخصوص ليك من غير قالب.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">أمثلة</span>
+        <h2>شوف الشغل قبل ما تطلب</h2>
+        <p>كل واحدة دي صفحة كاملة شغالة — افتحها على الموبايل وشوف بنفسك.</p>
+      </div>
+      <div class="gallery">
+        <a class="tpl reveal" href="https://abdullah-khaled-zeda.github.io/sites/love/" target="_blank" rel="noopener">
+          <div class="shot"><img src="img/love.jpg" alt="صفحة حب" loading="lazy" width="800" height="600"></div>
+          <div class="meta"><b>صفحة حب</b><span>باب بكلمة سر · ظرف · لحظات · سر مخبي</span><span class="go">افتح ↗</span></div>
+        </a>
+        <a class="tpl reveal" style="--d:80ms" href="https://abdullah-khaled-zeda.github.io/sites/wedding/" target="_blank" rel="noopener">
+          <div class="shot"><img src="img/wedding.jpg" alt="دعوة فرح" loading="lazy" width="800" height="600"></div>
+          <div class="meta"><b>دعوة فرح</b><span>ظرف بيتفتح · عد تنازلي · تأكيد حضور</span><span class="go">افتح ↗</span></div>
+        </a>
+        <a class="tpl reveal" style="--d:160ms" href="https://abdullah-khaled-zeda.github.io/sites/birthday/" target="_blank" rel="noopener">
+          <div class="shot"><img src="img/birthday.jpg" alt="عيد ميلاد" loading="lazy" width="800" height="600"></div>
+          <div class="meta"><b>عيد ميلاد</b><span>كونفيتي · علبة هدية · أسباب · أمنية</span><span class="go">افتح ↗</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">بيشتغل إزاي</span>
+        <h2>تلات خطوات</h2>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><div><b>اكتب طلبك</b><p>لمين الصفحة، المناسبة والتاريخ، وإيه اللي نفسك فيه.</p></div></div>
+        <div class="step reveal" style="--d:80ms"><div><b>شوفها بتتبني</b><p>الصفحة بتتصمم قدامك خطوة بخطوة، وتقدر تطلب تعديل في أي وقت.</p></div></div>
+        <div class="step reveal" style="--d:160ms"><div><b>ابعت اللينك</b><p>لينك ثابت يفتح على أي موبايل، بكلمة سر لو عايز.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quality">
+    <div class="wrap">
+      <div class="review-card reveal">
+        <h3>مش بسلّمها وأنا مش متأكد</h3>
+        <p style="color:var(--muted);font-size:13.5px;margin:8px 0 12px">كل صفحة بتتراجع قبل ما توصلك، ولو فيها نقص بترجع تتصلح:</p>
+        <ul>
+          <li>فيها كل اللي طلبته: صور، موسيقى، كلمة سر، وحركات — مش صفحة فاضية.</li>
+          <li>بتتشاف على موبايل ٣٩٠px: مفيش سكرول أفقي، ولا عنصر مقطوع، ولا خط صغير.</li>
+          <li>التباين مقروء، والحركة لطيفة ومش كتير.</li>
+          <li>الكلام بيتكلم زي إنسان، مش كلام إعلانات.</li>
+          <li>الكود نضيف: مفيش طلبات خارجية غير الخطوط، ومفيش نص مؤقت.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="tool">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">الأداة</span>
+        <h2>اكتب صفحتك دلوقتي</h2>
+      </div>
+      <div class="tool reveal">
+        <div class="tool-grid">
+          <div>
+            <label for="brief">طلبك</label>
+            <textarea id="brief" placeholder="مثال: صفحة حب لمريم، عيد ميلادها ٢١ سبتمبر، عايز فيها صورنا وأغنية ورسالة طويلة، وكلمة السر تكون تاريخ أول مرة اتكلمنا"></textarea>
+            <div class="row two">
+              <div>
+                <label for="pass">كلمة السر</label>
+                <input id="pass" type="text" placeholder="تاريخ، اسم، أي حاجة بينكم">
+                <p class="hintline">لو سبتها فاضية هنحط كلمة مؤقتة.</p>
+              </div>
+              <div>
+                <label for="photos">صورك (لحد ٣)</label>
+                <input id="photos" type="file" accept="image/*" multiple style="font-size:12.5px;color:var(--muted)">
+                <div class="thumbs" id="thumbs"></div>
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label for="song">أغنيتك (اختياري)</label>
+                <input id="song" type="file" accept="audio/*" style="font-size:12.5px;color:var(--muted)">
+                <p class="audio-name" id="songName"></p>
+              </div>
+            </div>
+            <button class="btn primary" id="go">اعمل الصفحة</button>
+            <div class="status" id="status"><span class="spinner"></span><span id="statusText"></span></div>
+            <div class="log" id="log"></div>
+          </div>
+          <div>
+            <div class="result" id="result" style="margin-top:0">
+              <b style="font-size:15px">صفحتك جاهزة</b>
+              <a id="link" href="#" target="_blank" rel="noopener"></a>
+              <p class="pwline" id="pwLine"></p>
+              <div class="actions">
+                <a id="open" href="#" target="_blank" rel="noopener">افتح الصفحة</a>
+                <button id="copy">انسخ اللينك</button>
+              </div>
+            </div>
+            <div class="preview" id="preview" style="display:none"><iframe id="frame" title="معاينة"></iframe></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap narrow">
+      <div class="price reveal">
+        <h3>جرّبها الأول</h3>
+        <p>صفحة واحدة مجانًا عشان تشوف النتيجة بنفسك. لو عجبتك، كلّمنا على واتساب ونظبط الباقي.</p>
+        <div class="slot">الباقات والأسعار: هتتحدد قريب — تواصل معانا على واتساب.</div>
+        <div style="margin-top:18px"><a class="btn ghost" href="#tool">ابدأ صفحتك المجانية</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap narrow">
+      <div class="sec-head reveal"><span class="kicker">أسئلة</span><h2>اللي بيتسأل كتير</h2></div>
+      <div class="faq">
+        <details class="reveal" open><summary>الصفحة بتفضل شغالة قد إيه؟</summary><div class="a">على طول. الصفحة بتتحفظ كملف في حسابك على GitHub وبتتقدّم بلينك ثابت — مفيش صلاحية تنتهي، ومش بتتمسح لوحدها.</div></details>
+        <details class="reveal"><summary>حد يقدر يفتحها من غير كلمة السر؟</summary><div class="a">لو حطيت كلمة سر، الصفحة متقفلة وراها ومحتواها مش بيظهر لحد ما تتكتب صح. واللينك نفسه صعب التخمين.</div></details>
+        <details class="reveal"><summary>أقدر أعدّل بعد ما أعملها؟</summary><div class="a">أيوه — اكتب التعديل بكلامك وأنا أظبطه على نفس اللينك.</div></details>
+        <details class="reveal"><summary>بتشتغل على أي موبايل؟</summary><div class="a">أيوه، الصفحة بتتصمم موبايل أولًا وبتتظبط على الشاشات الصغيرة قبل الكبيرة.</div></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">موقعك · صفحات حب ومناسبات</div></footer>
+
+<script>
+(function(){
+  "use strict";
+  var API = '';
+  var brief=document.getElementById('brief'), pass=document.getElementById('pass');
+  var fileInput=document.getElementById('photos'), thumbs=document.getElementById('thumbs');
+  var songInput=document.getElementById('song'), songName=document.getElementById('songName');
+  var go=document.getElementById('go'), status=document.getElementById('status'), statusText=document.getElementById('statusText');
+  var log=document.getElementById('log'), result=document.getElementById('result'), link=document.getElementById('link'),
+      open=document.getElementById('open'), copyBtn=document.getElementById('copy'), pwLine=document.getElementById('pwLine'),
+      preview=document.getElementById('preview'), frame=document.getElementById('frame');
+  var photos=[], song=null;
+
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+
+  var top=document.getElementById('top');
+  addEventListener('scroll',function(){top.classList.toggle('stuck',scrollY>20)},{passive:true});
+
+  fileInput.addEventListener('change', function(){
+    photos=[]; thumbs.innerHTML='';
+    Array.prototype.slice.call(fileInput.files||[]).slice(0,3).forEach(function(f){
+      var img=new Image(), url=URL.createObjectURL(f);
+      img.onload=function(){
+        var c=document.createElement('canvas'), max=1200, s=Math.min(1,max/Math.max(img.width,img.height));
+        c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        photos.push(c.toDataURL('image/jpeg',0.82));
+        var t=document.createElement('img'); t.src=url; thumbs.appendChild(t);
+        URL.revokeObjectURL(url);
+      };
+      img.src=url;
+    });
+  });
+
+  songInput.addEventListener('change', function(){
+    song=null; songName.textContent='';
+    var f=(songInput.files||[])[0]; if(!f) return;
+    if(f.size>4*1024*1024){ songName.textContent='الملف كبير — اختار أقل من ٤ ميجا.'; return; }
+    var fr=new FileReader();
+    fr.onload=function(){ song=fr.result; songName.textContent='اتظبطت: '+f.name; };
+    fr.readAsDataURL(f);
+  });
+
+  var steps=['بقرا طلبك…','بفكر في الشكل والألوان…','بكتب الصفحة…','براجعها وبصلّح…','بنشرها…'];
+  var timer=null, si=0;
+  function paintLog(){
+    log.innerHTML = steps.map(function(s,i){
+      var cls = i<si ? 'done' : (i===si ? 'now' : '');
+      return '<div class="'+cls+'">'+(i<si?'✓ ':i===si?'● ':'· ')+s+'</div>';
+    }).join('');
+  }
+  function startSteps(){
+    si=0; log.classList.add('on'); paintLog(); status.classList.add('busy'); statusText.textContent=steps[0];
+    timer=setInterval(function(){ if(si<steps.length-1){ si++; paintLog(); statusText.textContent=steps[si]; } }, 15000);
+  }
+  function stopSteps(msg,busy){
+    if(timer){clearInterval(timer);timer=null;}
+    status.classList.toggle('busy',!!busy); statusText.textContent=msg||'';
+  }
+
+  go.addEventListener('click', function(){
+    var text=(brief.value||'').trim();
+    if(text.length<8){ brief.focus(); stopSteps('اكتب طلبك الأول 🙂'); return; }
+    go.disabled=true; result.classList.remove('on'); preview.style.display='none';
+    startSteps();
+    fetch((API||'')+'/api/generate',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({brief:text,password:pass.value.trim(),photos:photos,song:song})
+    }).then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+      .then(function(res){
+        if(!res.ok||!res.d||!res.d.url){ stopSteps((res.d&&res.d.error)||'حصلت مشكلة، جرّب تاني.'); go.disabled=false; return; }
+        si=steps.length; paintLog(); stopSteps('خلصت ✅');
+        link.textContent=res.d.url; link.href=res.d.url; open.href=res.d.url;
+        pwLine.textContent='كلمة السر: '+(res.d.password||'—');
+        frame.src=res.d.url; preview.style.display='block';
+        result.classList.add('on'); go.disabled=false;
+      })
+      .catch(function(){ stopSteps('النت قطع أو السيرفر مش متاح. جرّب تاني.'); go.disabled=false; });
+  });
+
+  copyBtn.addEventListener('click', function(){
+    if(navigator.clipboard) navigator.clipboard.writeText(link.textContent);
+    copyBtn.textContent='اتنسخ ✓'; setTimeout(function(){copyBtn.textContent='انسخ اللينك';},1600);
+  });
+})();
+</script>
+</body>
+</html>
