@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+COPY . .
+RUN mkdir -p /data
+EXPOSE 8080
+CMD ["python3", "app.py"]
