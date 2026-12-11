@@ -220,7 +220,7 @@ f.addEventListener('submit',async function(e){
   try{
     var enc=new TextEncoder();
     var bk=await crypto.subtle.importKey('raw',enc.encode(inp.value.trim()),'PBKDF2',false,['deriveKey']);
-    var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(P.s),iterations:120000,hash:'SHA-256'},bk,{name:'AES-GCM',length:256},false,['decrypt']);
+    var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(P.s),iterations:100000,hash:'SHA-256'},bk,{name:'AES-GCM',length:256},false,['decrypt']);
     var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(P.i)},k,b64d(P.c));
     var txt=new TextDecoder().decode(pt);
     document.getElementById('mwq-gate').remove();
