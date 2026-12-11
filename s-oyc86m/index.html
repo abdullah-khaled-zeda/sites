@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>مريم &amp; أحمد | حكايتنا</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #0f0508;
+            --bg-card: rgba(34, 13, 20, 0.65);
+            --bg-card-border: rgba(235, 120, 150, 0.18);
+            
+            --primary: #e63962;
+            --primary-soft: #f472b6;
+            --accent-gold: #fbbf24;
+            --text-main: #fff0f3;
+            --text-muted: #fda4af;
+            --text-dim: #f43f5e;
+            
+            --font-title: 'Amiri', serif;
+            --font-body: 'Cairo', sans-serif;
+            
+            --shadow-glow: 0 0 35px rgba(230, 57, 98, 0.25);
+            --shadow-card: 0 15px 35px -5px rgba(0, 0, 0, 0.5);
+            --radius-main: 24px;
+            --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.85;
+            overflow-x: hidden;
+            position: relative;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(230, 57, 98, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(251, 191, 36, 0.08) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* Ambient Audio Player UI */
+        .audio-control {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: rgba(15, 5, 8, 0.75);
+            border: 1px solid var(--bg-card-border);
+            padding: 10px 18px;
+            border-radius: 50px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            transition: var(--transition-smooth);
+            min-height: 44px;
+        }
+
+        .audio-control:hover {
+            transform: scale(1.04);
+            border-color: var(--primary-soft);
+        }
+
+        .audio-icon {
+            width: 18px;
+            height: 18px;
+            fill: var(--primary-soft);
+        }
+
+        /* Floating Hearts Canvas */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Base Layout */
+        .container {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        section {
+            padding: 70px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: var(--transition-smooth);
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--bg-card-border);
+            border-radius: var(--radius-main);
+            padding: 32px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-card);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Typography Utilities */
+        .title-serif {
+            font-family: var(--font-title);
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.8rem, 5vw, 2.4rem);
+            margin-bottom: 8px;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: 40px;
+            opacity: 1;
+            transform: none;
+        }
+
+        .hero-avatar-wrapper {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 24px;
+        }
+
+        .hero-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent-gold));
+            padding: 4px;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .hero-avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #1a0810;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-title);
+            font-size: 2.8rem;
+            color: var(--primary-soft);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(230, 57, 98, 0.15);
+            border: 1px solid rgba(230, 57, 98, 0.3);
+            border-radius: 30px;
+            color: var(--primary-soft);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.3rem, 7vw, 3.5rem);
+            margin-bottom: 12px;
+        }
+
+        .hero p.subtitle {
+            font-size: clamp(1rem, 3.5vw, 1.25rem);
+            color: var(--text-muted);
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* Timer Section */
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .timer-box {
+            background: rgba(15, 5, 8, 0.5);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 16px;
+            padding: 16px 8px;
+            text-align: center;
+        }
+
+        .timer-val {
+            display: block;
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            font-weight: 800;
+            color: var(--accent-gold);
+            line-height: 1.2;
+        }
+
+        .timer-lbl {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Envelope / Interactive Letter Section */
+        .envelope-wrapper {
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        .envelope-card {
+            background: linear-gradient(145deg, rgba(45, 16, 26, 0.8), rgba(20, 7, 12, 0.9));
+            border: 1px solid rgba(244, 114, 182, 0.25);
+            border-radius: var(--radius-main);
+            padding: 40px 24px;
+            text-align: center;
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+        .envelope-card:hover {
+            border-color: var(--primary-soft);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .envelope-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 16px;
+            background: rgba(230, 57, 98, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-soft);
+        }
+
+        .letter-content {
+            display: none;
+            text-align: right;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px dashed var(--bg-card-border);
+            font-size: 1.05rem;
+            color: #ffeaee;
+            line-height: 2.1;
+        }
+
+        .letter-content.open {
+            display: block;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .photo-card {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            aspect-ratio: 4/5;
+            background: rgba(30, 10, 18, 0.8);
+            border: 1px solid var(--bg-card-border);
+            cursor: pointer;
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(230, 57, 98, 0.05) 0%, rgba(15, 5, 8, 0.8) 100%);
+            transition: var(--transition-smooth);
+        }
+
+        .photo-card:hover .photo-placeholder {
+            transform: scale(1.03);
+            background: linear-gradient(180deg, rgba(230, 57, 98, 0.15) 0%, rgba(15, 5, 8, 0.9) 100%);
+        }
+
+        .photo-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px;
+            background: linear-gradient(transparent, rgba(15, 5, 8, 0.9));
+            font-size: 0.8rem;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        /* Secret Code Section */
+        .secret-box {
+            text-align: center;
+        }
+
+        .pass-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 320px;
+            margin: 20px auto 0;
+        }
+
+        .pass-input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(15, 5, 8, 0.8);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .pass-input:focus {
+            border-color: var(--primary-soft);
+            box-shadow: 0 0 15px rgba(244, 114, 182, 0.2);
+        }
+
+        .pass-btn {
+            width: 100%;
+            min-height: 44px;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary), #be185d);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .pass-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .secret-message {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(251, 191, 36, 0.08);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 16px;
+            color: var(--accent-gold);
+            font-size: 0.95rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Modal Lightbox */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(10, 3, 5, 0.85);
+            backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--bg-deep);
+            border: 1px solid var(--bg-card-border);
+            border-radius: var(--radius-main);
+            padding: 30px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 0 60px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(235, 120, 150, 0.1);
+        }
+
+        footer strong {
+            color: var(--primary-soft);
+        }
+
+        /* Keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile Adjustments (390px Breakpoint focus) */
+        @media (max-width: 480px) {
+            .card {
+                padding: 24px 18px;
+            }
+
+            .timer-grid {
+                gap: 6px;
+            }
+
+            .timer-box {
+                padding: 12px 4px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .photo-card {
+                aspect-ratio: 16/10;
+            }
+
+            .audio-control {
+                top: 12px;
+                left: 12px;
+                padding: 8px 14px;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Accessibility: Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, ::before, ::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            #canvas-bg {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div data-mawqe3-gate id="mwq-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 30% 20%,#3a1a2a,#1a0d14 70%);font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl">
+  <form id="mwq-form" style="width:100%;max-width:380px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:28px 22px;text-align:center;color:#fff;box-shadow:0 30px 70px rgba(0,0,0,.45)">
+    <div style="font-size:34px;line-height:1">&#128274;</div>
+    <h2 style="margin:14px 0 6px;font-size:21px;font-weight:800">المكان ده ليكي</h2>
+    <p style="margin:0 0 18px;font-size:14px;opacity:.75">اكتبي الكلمة اللي بينا، والباب هيفتح لوحده.</p>
+    <input id="mwq-pass" type="password" autocomplete="off" aria-label="كلمة السر" placeholder="الكلمة هنا" style="width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.28);color:#fff;font-size:16px;text-align:center;outline:none">
+    <button type="submit" style="width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#e57b9a,#c2517a);color:#fff;font-size:16px;font-weight:800;cursor:pointer">افتح</button>
+    <p id="mwq-err" style="margin:12px 0 0;font-size:13px;color:#ffb3c6;min-height:18px"></p>
+  </form>
+</div>
+<script>(function(){var P="mariam2024";var g=document.getElementById('mwq-gate');var de=document.documentElement;de.style.overflow='hidden';var f=document.getElementById('mwq-form');var i=document.getElementById('mwq-pass');var e=document.getElementById('mwq-err');f.addEventListener('submit',function(ev){ev.preventDefault();if(i.value.trim()===P){g.remove();de.style.overflow='';}else{e.textContent='الكلمة مش دي… جرّبي تاني.';i.value='';i.focus();}});setTimeout(function(){try{i.focus();}catch(_){}},400);})();</script>
+
+    <!-- Background Animation Canvas -->
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- Audio Player Toggle -->
+    <button class="audio-control" id="audioToggle" aria-label="تشغيل أو إيقاف الموسيقى">
+        <svg class="audio-icon" viewBox="0 0 24 24">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        </svg>
+        <span id="audioStateText">موسيقى هادية</span>
+    </button>
+
+    <main class="container">
+
+        <!-- Section 1: Hero -->
+        <section class="hero">
+            <div>
+                <div class="hero-avatar-wrapper">
+                    <div class="hero-avatar">
+                        <div class="hero-avatar-inner">م &amp; أ</div>
+                    </div>
+                </div>
+                <span class="hero-badge">بداية حكايتنا</span>
+                <h1 class="title-serif">مريم &amp; أحمد</h1>
+                <p class="subtitle">من يوم ما دخلتي حياتي في ١٢ مارس ٢٠٢٤، وكل حاجة فيها بقت أهدى وأجمل.</p>
+            </div>
+        </section>
+
+        <!-- Section 2: Counter -->
+        <section id="counter">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="title-serif">بقيلنا مع بعض</h2>
+                    <p>الوقت اللي عدى وأنا جنبك</p>
+                </div>
+                <div class="timer-grid">
+                    <div class="timer-box">
+                        <span class="timer-val" id="d-days">0</span>
+                        <span class="timer-lbl">يوم</span>
+                    </div>
+                    <div class="timer-box">
+                        <span class="timer-val" id="d-hours">0</span>
+                        <span class="timer-lbl">ساعة</span>
+                    </div>
+                    <div class="timer-box">
+                        <span class="timer-val" id="d-minutes">0</span>
+                        <span class="timer-lbl">دقيقة</span>
+                    </div>
+                    <div class="timer-box">
+                        <span class="timer-val" id="d-seconds">0</span>
+                        <span class="timer-lbl">ثانية</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Letter -->
+        <section id="letter">
+            <div class="envelope-wrapper" id="envelopeBtn">
+                <div class="envelope-card">
+                    <div class="envelope-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                    </div>
+                    <h3 class="title-serif" style="font-size: 1.4rem; margin-bottom: 6px;">عندي كلام عايز أقولهولك</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">اضغطي هنا عشان تفتحي الجواب</p>
+
+                    <div class="letter-content" id="letterBody">
+                        <p>يا مريم،</p>
+                        <p>من يوم ١٢ مارس ٢٠٢٤، وأنا بحس إن التفاصيل الصغيرة معاكي ليها طعم تاني. الكلام بيننا مابينتهيش، والضحكة بتطلع من القلب بجد.</p>
+                        <p>وجودك جنّبني كركبة الدنيا، وعلمني إن الأمان ممكن يبقى في شخص واحد. شكراً إنك موجودة، وشكراً على كل لحظة حلوة شاركتيها معايا.</p>
+                        <p style="text-align: left; margin-top: 15px; color: var(--primary-soft); font-weight: 700;">— أحمد</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Gallery -->
+        <section id="gallery">
+            <div class="section-header">
+                <h2 class="title-serif">ذكرياتنا سوا</h2>
+                <p>صور بتفكرنا بكل لحظة حلوة</p>
+            </div>
+            <div class="gallery-grid">
+                <div class="photo-card" onclick="openModal('أول مشوار سوا — المكان كان دافي وزي ما خططنا بالضبط.')">
+                    <div class="photo-placeholder">
+                        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color: var(--primary-soft); margin-bottom: 8px;">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">أول مشوار</span>
+                    </div>
+                    <div class="photo-caption">أول مشوار سوا</div>
+                </div>
+
+                <div class="photo-card" onclick="openModal('يوم الخطوبة — أجمل يوم في حياتنا، والبداية الرسمية لكل حاجة حلوة.')">
+                    <div class="photo-placeholder">
+                        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color: var(--accent-gold); margin-bottom: 8px;">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">يوم فرحتنا</span>
+                    </div>
+                    <div class="photo-caption">يوم الخطوبة</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Secret Code Lock -->
+        <section id="secret">
+            <div class="card secret-box">
+                <h3 class="title-serif" style="font-size: 1.3rem; margin-bottom: 8px;">سر مخبي</h3>
+                <p style="color: var(--text-muted); font-size: 0.88rem;">اكتبي تاريخ أول يوم اتكلمنا فيه (مثال: 12/3/2024)</p>
+                
+                <div class="pass-input-group">
+                    <input type="text" id="passInput" class="pass-input" placeholder="اليوم / الشهر / السنة" aria-label="كلمة السر">
+                    <button class="pass-btn" onclick="checkPassword()">افتحي السر</button>
+                </div>
+
+                <div class="secret-message" id="secretMsg">
+                    ✨ <strong>سر صغير:</strong> أنا محتفظ بـ أول مسج بعتيهالي لحد النهاردة، ولسه بتفرج عليها لما بشتاقلك.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Photo Lightbox Modal -->
+    <div class="modal" id="photoModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()" aria-label="إغلاق">&times;</button>
+            <div style="height: 180px; background: rgba(230,57,98,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                <svg width="48" height="48" fill="none" stroke="var(--primary-soft)" stroke-width="1.5" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                </svg>
+            </div>
+            <p id="modalText" style="color: var(--text-main); font-size: 0.95rem; line-height: 1.7;"></p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>اتعملت بحب من <strong>أحمد</strong> لـ <strong>مريم</strong></p>
+            <p style="margin-top: 5px; font-size: 0.75rem; opacity: 0.6;">١٢ مارس ٢٠٢٤ — وللأبد</p>
+        </div>
+    </footer>
+
+    <script>
+        /* 1. Canvas Hearts & Particles Animation */
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100;
+                this.size = Math.random() * 12 + 6;
+                this.speedY = Math.random() * 0.8 + 0.3;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.swing = Math.random() * 0.02;
+                this.angle = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.y -= this.speedY;
+                this.angle += this.swing;
+                this.x += Math.sin(this.angle) * 0.5;
+                if (this.y < -20) this.reset();
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = '#e63962';
+                ctx.beginPath();
+                const topCurveHeight = this.size * 0.3;
+                ctx.moveTo(this.x, this.y + topCurveHeight);
+                ctx.bezierCurveTo(this.x, this.y, this.x - this.size / 2, this.y, this.x - this.size / 2, this.y + topCurveHeight);
+                ctx.bezierCurveTo(this.x - this.size / 2, this.y + (this.size + topCurveHeight) / 2, this.x, this.y + this.size, this.x, this.y + this.size);
+                ctx.bezierCurveTo(this.x, this.y + (this.size + topCurveHeight) / 2, this.x + this.size / 2, this.y + (this.size + topCurveHeight) / 2, this.x + this.size / 2, this.y + topCurveHeight);
+                ctx.bezierCurveTo(this.x + this.size / 2, this.y, this.x, this.y, this.x, this.y + topCurveHeight);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(Math.floor(window.innerWidth / 20), 30);
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            animId = requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Pause canvas when page is not visible
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                cancelAnimationFrame(animId);
+            } else {
+                animate();
+            }
+        });
+
+        /* 2. Scroll Animations (IntersectionObserver) */
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('section').forEach(sec => observer.observe(sec));
+
+        /* 3. Real-time Counter (Since 12 March 2024) */
+        const startDate = new Date('2024-03-12T00:00:00');
+        function updateCounter() {
+            const now = new Date();
+            const diff = now - startDate;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('d-days').textContent = days;
+            document.getElementById('d-hours').textContent = hours;
+            document.getElementById('d-minutes').textContent = minutes;
+            document.getElementById('d-seconds').textContent = seconds;
+        }
+        setInterval(updateCounter, 1000);
+        updateCounter();
+
+        /* 4. Interactive Envelope Toggle */
+        const envelopeBtn = document.getElementById('envelopeBtn');
+        const letterBody = document.getElementById('letterBody');
+        envelopeBtn.addEventListener('click', () => {
+            letterBody.classList.toggle('open');
+        });
+
+        /* 5. Secret Password Check */
+        function checkPassword() {
+            const input = document.getElementById('passInput').value.trim();
+            const msg = document.getElementById('secretMsg');
+            // Accepts variations of 12 March 2024
+            if (input === '12/3/2024' || input === '12-3-2024' || input === '12/03/2024' || input === '١٢/٣/٢٠٢٤') {
+                msg.style.display = 'block';
+                input.style.borderColor = '#fbbf24';
+            } else {
+                alert('تاريخ مش مظبوط، افتكري أول يوم اتكلمنا فيه 😉');
+            }
+        }
+
+        /* 6. Lightbox Modal */
+        function openModal(text) {
+            document.getElementById('modalText').textContent = text;
+            document.getElementById('photoModal').style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('photoModal').style.display = 'none';
+        }
+
+        /* 7. WebAudio API Synthesizer (Ambient Soft Melody) */
+        let audioCtx = null;
+        let isPlaying = false;
+        let timerLoop = null;
+
+        const audioToggle = document.getElementById('audioToggle');
+        const audioStateText = document.getElementById('audioStateText');
+
+        function playSoftNote(freq, duration) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.4);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function startMelody() {
+            const notes = [261.63, 329.63, 392.00, 523.25, 440.00, 349.23]; // C4, E4, G4, C5, A4, F4
+            let step = 0;
+            timerLoop = setInterval(() => {
+                playSoftNote(notes[step % notes.length], 2.5);
+                step++;
+            }, 1800);
+        }
+
+        audioToggle.addEventListener('click', () => {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            if (!isPlaying) {
+                isPlaying = true;
+                audioStateText.textContent = 'شغال...';
+                startMelody();
+            } else {
+                isPlaying = false;
+                audioStateText.textContent = 'موسيقى هادية';
+                clearInterval(timerLoop);
+            }
+        });
+    </script>
+</body>
+</html>
