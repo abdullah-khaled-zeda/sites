@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>عيد ميلاد سارة 💖</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-cream: #FFFDF9;
+      --bg-soft-pink: #FFF0F4;
+      --pink-primary: #D85A7F;
+      --pink-dark: #8C2B47;
+      --pink-light: #FBE4EB;
+      --accent-gold: #C69214;
+      --text-main: #2A181E;
+      --text-muted: #5C4049;
+      --white: #FFFFFF;
+      --shadow-sm: 0 4px 12px rgba(140, 43, 71, 0.06);
+      --shadow-md: 0 8px 24px rgba(140, 43, 71, 0.1);
+      --shadow-lg: 0 16px 36px rgba(140, 43, 71, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 32px;
+      --font-heading: 'Reem Kufi', sans-serif;
+      --font-body: 'Cairo', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.85;
+      overflow-x: hidden;
+      word-wrap: break-word;
+    }
+
+    /* Background Canvas */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    section {
+      padding: 48px 0;
+    }
+
+    /* Audio Toggle Floating Button */
+    .audio-btn {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 99;
+      background: var(--pink-dark);
+      color: var(--white);
+      border: none;
+      border-radius: 50px;
+      padding: 12px 20px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-lg);
+      min-height: 44px;
+      min-width: 44px;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .audio-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-top: 40px;
+    }
+
+    .hero-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--pink-light);
+      border-radius: var(--radius-lg);
+      padding: 40px 24px;
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      animation: fadeInScale 0.8s ease-out forwards;
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--pink-light);
+      color: var(--pink-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: var(--font-heading);
+      font-size: clamp(2.2rem, 7vw, 3.2rem);
+      color: var(--pink-dark);
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: clamp(1rem, 4vw, 1.15rem);
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .cat-icon-container {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 16px;
+      background: var(--bg-soft-pink);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-icon-container svg {
+      width: 48px;
+      height: 48px;
+      fill: var(--pink-primary);
+    }
+
+    /* Countdown */
+    .countdown-title {
+      font-family: var(--font-heading);
+      text-align: center;
+      color: var(--pink-dark);
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .box {
+      background: var(--white);
+      border: 1px solid var(--pink-light);
+      border-radius: var(--radius-sm);
+      padding: 12px 4px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .num {
+      font-size: clamp(1.2rem, 5vw, 1.8rem);
+      font-weight: 800;
+      color: var(--pink-dark);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Letter Envelope Section */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      color: var(--pink-dark);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .envelope-wrapper {
+      background: var(--white);
+      border: 2px dashed var(--pink-primary);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .envelope-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      fill: var(--pink-primary);
+    }
+
+    .envelope-btn {
+      background: var(--pink-primary);
+      color: var(--white);
+      border: none;
+      padding: 10px 24px;
+      border-radius: 50px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 12px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .letter-content {
+      display: none;
+      background: var(--bg-soft-pink);
+      border-radius: var(--radius-md);
+      padding: 28px 20px;
+      margin-top: 16px;
+      text-align: right;
+      border: 1px solid var(--pink-light);
+      animation: fadeIn 0.5s ease;
+    }
+
+    .letter-content p {
+      color: var(--text-main);
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+    }
+
+    /* Cards Grid (Morning Coffee & Cats) */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 480px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 24px 20px;
+      border: 1px solid var(--pink-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      margin-bottom: 12px;
+      fill: var(--pink-dark);
+    }
+
+    .card h3 {
+      font-family: var(--font-heading);
+      color: var(--pink-dark);
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Interactive Secret Box */
+    .secret-section {
+      background: var(--bg-soft-pink);
+      border-radius: var(--radius-lg);
+      padding: 32px 20px;
+      text-align: center;
+      border: 1px solid var(--pink-light);
+    }
+
+    .secret-btn {
+      background: var(--pink-dark);
+      color: var(--white);
+      border: none;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      min-height: 44px;
+      transition: transform 0.2s;
+    }
+
+    .secret-btn:active {
+      transform: scale(0.96);
+    }
+
+    .secret-result {
+      display: none;
+      margin-top: 20px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--pink-dark);
+      animation: fadeIn 0.4s ease;
+    }
+
+    /* Custom CSS Gallery / Memories Showcase */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .gallery-item {
+      background: var(--pink-light);
+      border-radius: var(--radius-sm);
+      height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      color: var(--pink-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid rgba(216, 90, 127, 0.2);
+    }
+
+    .gallery-item svg {
+      width: 32px;
+      height: 32px;
+      fill: var(--pink-primary);
+      margin-bottom: 8px;
+    }
+
+    /* Footer Section */
+    footer {
+      text-align: center;
+      padding: 48px 0 64px;
+      border-top: 1px solid var(--pink-light);
+      margin-top: 32px;
+    }
+
+    .signature {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      color: var(--pink-dark);
+      margin-top: 8px;
+    }
+
+    /* Animations */
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      #bg-canvas { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Background Particles Canvas -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- WebAudio Toggle Button -->
+  <button class="audio-btn" id="audioToggle" aria-label="تشغيل الموسيقى الهادئة">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+    <span>نغمة هادية</span>
+  </button>
+
+  <div class="container">
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-card">
+        <div class="cat-icon-container" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 4c-4.42 0-8 3.58-8 8 0 1.82.61 3.5 1.64 4.85L4 20l3.35-1.42C8.65 19.4 10.27 20 12 20c4.42 0 8-3.58 8-8s-3.58-8-8-8zm-3 9c-.83 0-1.5-.67-1.5-1.5S8.17 10 9 10s1.5.67 1.5 1.5S9.83 13 9 13zm6 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+        </div>
+        <span class="tag">مناسبة خاصة جداً ✨</span>
+        <h1>كل سنة وانتِ طيبة يا سارة! 💖</h1>
+        <p>يوم مميز لأكتر شخصية بتنور المكان بروقانها وضحكتها</p>
+      </div>
+    </section>
+
+    <!-- Countdown Section -->
+    <section class="reveal-on-scroll">
+      <h2 class="countdown-title">باقي على يوم ميلادك:</h2>
+      <div class="countdown-grid" id="countdown">
+        <div class="box"><span class="num" id="cd-seconds">00</span><span class="label">ثانية</span></div>
+        <div class="box"><span class="num" id="cd-minutes">00</span><span class="label">دقيقة</span></div>
+        <div class="box"><span class="num" id="cd-hours">00</span><span class="label">ساعة</span></div>
+        <div class="box"><span class="num" id="cd-days">00</span><span class="label">يوم</span></div>
+      </div>
+    </section>
+
+    <!-- Interactive Letter / Envelope Section -->
+    <section class="reveal-on-scroll">
+      <h2 class="section-title">رسالة علشانك 💌</h2>
+      <div class="envelope-wrapper" id="envelope">
+        <svg class="envelope-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <p style="font-weight: 700; color: var(--pink-dark);">دوس هنا عشان تفتحي الجواب</p>
+        <button class="envelope-btn" type="button">افتحي الرسالة</button>
+      </div>
+      <div class="letter-content" id="letter">
+        <p>يا سارة،</p>
+        <p>كل سنة وانتِ أطيب وأقرب صديقة. وجودك في الحياة بيضيف هدوء وراحة لكل اللي حواليكي.</p>
+        <p>بتمنى لك سنة جديدة مليانة نجاح، وراحة بال، وشغف دايم لكل الحاجات اللي بتحبيها.</p>
+      </div>
+    </section>
+
+    <!-- Coffee & Cats Section -->
+    <section class="reveal-on-scroll">
+      <h2 class="section-title">تفاصيل بتحبيها ☕🌸</h2>
+      <div class="grid-2">
+        <div class="card">
+          <svg class="card-icon" viewBox="0 0 24 24"><path d="M2 19h18v2H2v-2zm2-6h14v2H4v-2zm0-4h14v2H4V9zm16-4H4v2h16V5zm0-4H4v2h16V1z"/></svg>
+          <h3>قهوة الصبح</h3>
+          <p>بداية اليوم الهادي مع فنجان القهوة المظبوط وروقان البدايات الجديدة.</p>
+        </div>
+        <div class="card">
+          <svg class="card-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          <h3>عالم الوردي والقطط</h3>
+          <p>التفاصيل اللطيفة والقطط اللي بتديكي طاقة حب وتفاؤل دايماً.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Memories Grid Section -->
+    <section class="reveal-on-scroll">
+      <h2 class="section-title">أجواء مميزة 🎀</h2>
+      <div class="gallery-grid">
+        <div class="gallery-item">
+          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>هدوء وراوقان</span>
+        </div>
+        <div class="gallery-item">
+          <svg viewBox="0 0 24 24"><path d="M18.5 3H6c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h12.5c1.38 0 2.5-1.12 2.5-2.5V5.5C21 4.12 19.88 3 18.5 3z"/></svg>
+          <span>قهوة وفيروز</span>
+        </div>
+        <div class="gallery-item">
+          <svg viewBox="0 0 24 24"><path d="M12 3L4 9v12h16V9l-8-6zm0 14.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <span>ضحكة صافية</span>
+        </div>
+        <div class="gallery-item">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+          <span>أيام حلوة جاية</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Secret Box Section -->
+    <section class="reveal-on-scroll">
+      <div class="secret-section">
+        <h2 class="section-title" style="margin-bottom: 12px;">أمنية الصبح ✨</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">دوسي هنا عشان تشوفي أمنية اليوم:</p>
+        <button class="secret-btn" id="secretBtn" type="button">افتحي الأمنية</button>
+        <div class="secret-result" id="secretResult">
+          "سنة جديدة مليانة راحة بال، قهوة مظبوطة، وكل الحاجات اللطيفة اللي بتحبيها!" 🐱☕✨
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer>
+      <p style="color: var(--text-muted); font-weight: 600;">صُنعت بكل حب عشانك</p>
+      <div class="signature">سنة حلوة يا سارة 🎉</div>
+    </footer>
+
+  </div>
+
+  <script>
+    // --- 1. Background Particles Canvas (DPR-aware & Reduced Motion Friendly) ---
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.scale(dpr, dpr);
+    }
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * window.innerWidth;
+        this.y = Math.random() * window.innerHeight;
+        this.size = Math.random() * 4 + 2;
+        this.speedY = Math.random() * 0.6 + 0.2;
+        this.opacity = Math.random() * 0.5 + 0.2;
+        this.color = Math.random() > 0.5 ? '#D85A7F' : '#FBE4EB';
+      }
+      update() {
+        this.y -= this.speedY;
+        if (this.y < -10) {
+          this.y = window.innerHeight + 10;
+          this.x = Math.random() * window.innerWidth;
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = this.opacity;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(Math.floor(window.innerWidth / 15), 30);
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      animId = requestAnimationFrame(animateParticles);
+    }
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        initParticles();
+      });
+      resizeCanvas();
+      initParticles();
+      animateParticles();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelAnimationFrame(animId);
+        } else {
+          animateParticles();
+        }
+      });
+    }
+
+    // --- 2. Countdown Timer ---
+    const cdDays = document.getElementById('cd-days');
+    const cdHours = document.getElementById('cd-hours');
+    const cdMinutes = document.getElementById('cd-minutes');
+    const cdSeconds = document.getElementById('cd-seconds');
+
+    // Target: Tomorrow from current time for demo accuracy
+    const targetDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    function updateCountdown() {
+      const now = new Date();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        cdDays.textContent = '00';
+        cdHours.textContent = '00';
+        cdMinutes.textContent = '00';
+        cdSeconds.textContent = '00';
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / 1000 / 60) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      cdDays.textContent = String(d).padStart(2, '0');
+      cdHours.textContent = String(h).padStart(2, '0');
+      cdMinutes.textContent = String(m).padStart(2, '0');
+      cdSeconds.textContent = String(s).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // --- 3. Scroll Reveal (IntersectionObserver) ---
+    const reveals = document.querySelectorAll('.reveal-on-scroll');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    reveals.forEach(el => observer.observe(el));
+
+    // --- 4. Envelope Reveal ---
+    const envelope = document.getElementById('envelope');
+    const letter = document.getElementById('letter');
+
+    envelope.addEventListener('click', () => {
+      envelope.style.display = 'none';
+      letter.style.display = 'block';
+    });
+
+    // --- 5. Secret Wish Button ---
+    const secretBtn = document.getElementById('secretBtn');
+    const secretResult = document.getElementById('secretResult');
+
+    secretBtn.addEventListener('click', () => {
+      secretBtn.style.display = 'none';
+      secretResult.style.display = 'block';
+    });
+
+    // --- 6. WebAudio Melody Synthesizer ---
+    let audioCtx = null;
+    let isPlaying = false;
+    const audioBtn = document.getElementById('audioToggle');
+
+    function playCalmMelody() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const notes = [261.63, 329.63, 392.00, 523.25, 440.00, 349.23]; // Soft C-major pentatonic arpeggio
+      let step = 0;
+
+      function triggerNextNote() {
+        if (!isPlaying) return;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 0.3);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.0);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 2.0);
+
+        step++;
+        setTimeout(triggerNextNote, 1200);
+      }
+
+      triggerNextNote();
+    }
+
+    audioBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        audioBtn.querySelector('span').textContent = 'إيقاف النغمة';
+        playCalmMelody();
+      } else {
+        audioBtn.querySelector('span').textContent = 'نغمة هادية';
+      }
+    });
+  </script>
+</body>
+</html>
