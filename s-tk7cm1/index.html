@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>محمد &amp; نور — حكاية البحر والغرام</title>
+
+  <!-- Google Fonts: Cairo & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #0a1826;
+      --bg-navy: #112536;
+      --bg-card: rgba(18, 38, 58, 0.75);
+      --sand-gold: #e5b97d;
+      --sand-light: #f4dfc3;
+      --sea-foam: #7bbcb0;
+      --coral-accent: #e76f51;
+      --text-main: #f0f4f8;
+      --text-muted: #c2d1e0;
+      --border-glow: rgba(229, 185, 125, 0.3);
+      --font-heading: 'Amiri', serif;
+      --font-body: 'Cairo', sans-serif;
+      --shadow-depth: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Base Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.85;
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+
+    body {
+      overflow-x: hidden;
+      position: relative;
+      background: radial-gradient(circle at 50% 0%, #17354d 0%, var(--bg-dark) 70%);
+      min-height: 100vh;
+    }
+
+    /* Typography Clamps */
+    h1, h2, h3 {
+      font-family: var(--font-heading);
+      color: var(--sand-gold);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); }
+    h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); text-align: center; margin-bottom: 0.5em; }
+    h3 { font-size: clamp(1.3rem, 3.5vw, 1.8rem); }
+
+    p {
+      color: var(--text-muted);
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+      margin-bottom: 1rem;
+    }
+
+    a, button {
+      touch-action: manipulation;
+    }
+
+    /* Canvas Animation */
+    #sea-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.6;
+    }
+
+    /* Layout Wrapper */
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    section {
+      padding: 4.5rem 0;
+      border-bottom: 1px solid rgba(229, 185, 125, 0.1);
+    }
+
+    /* Interactive Audio Button */
+    .audio-btn {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 1.25rem;
+      z-index: 99;
+      background: var(--sand-gold);
+      color: var(--bg-dark);
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      cursor: pointer;
+      transition: transform 0.3s ease, background-color 0.3s;
+    }
+    .audio-btn:hover { transform: scale(1.08); background: var(--sand-light); }
+    .audio-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+    /* Section 1: Hero */
+    .hero {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-top: 2rem;
+      position: relative;
+    }
+
+    .hero-content {
+      opacity: 0;
+      transform: translateY(30px);
+      animation: heroFadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.2s;
+    }
+
+    .subtitle-badge {
+      display: inline-block;
+      padding: 0.4rem 1.2rem;
+      background: rgba(123, 188, 176, 0.15);
+      border: 1px solid var(--sea-foam);
+      color: var(--sea-foam);
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    .names-title {
+      margin-bottom: 0.5rem;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    }
+
+    .date-tag {
+      font-size: clamp(1.1rem, 3vw, 1.4rem);
+      color: var(--sand-light);
+      letter-spacing: 1px;
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .compass-icon {
+      width: 24px;
+      height: 24px;
+      fill: var(--sand-gold);
+      animation: rotateCompass 12s linear infinite;
+    }
+
+    /* Section 2: Countdown */
+    .timer-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+
+    .time-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 1rem 0.5rem;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .time-num {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-family: var(--font-heading);
+      color: var(--sand-gold);
+      font-weight: 700;
+      line-height: 1;
+      display: block;
+    }
+
+    .time-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      display: block;
+    }
+
+    /* Section 3: Envelope / Letter */
+    .envelope-section {
+      text-align: center;
+    }
+
+    .envelope-wrapper {
+      background: var(--bg-navy);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 2.5rem 1.5rem;
+      box-shadow: var(--shadow-depth);
+      cursor: pointer;
+      transition: transform 0.4s ease, border-color 0.4s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .envelope-wrapper:hover {
+      border-color: var(--sand-gold);
+    }
+
+    .letter-content {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+      text-align: right;
+    }
+
+    .envelope-wrapper.open .letter-content {
+      max-height: 800px;
+      opacity: 1;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px dashed rgba(229, 185, 125, 0.3);
+    }
+
+    .open-btn {
+      background: transparent;
+      border: 1px solid var(--sand-gold);
+      color: var(--sand-gold);
+      padding: 0.6rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      min-height: 44px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .envelope-wrapper.open .open-btn {
+      display: none;
+    }
+
+    /* Section 4: Travel Logs (Moments) */
+    .travel-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    @media (min-width: 600px) {
+      .travel-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .log-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .log-card h3 {
+      color: var(--sea-foam);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Section 5: Photo Gallery (SVG Placeholders) */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    @media (min-width: 600px) {
+      .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      border: 1px solid var(--border-glow);
+      background: #0d1e2e;
+      cursor: pointer;
+    }
+
+    .gallery-item svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .gallery-item:hover svg {
+      transform: scale(1.05);
+    }
+
+    /* Section 6: Hidden Secret */
+    .secret-box {
+      background: linear-gradient(135deg, rgba(231, 111, 81, 0.1), rgba(17, 37, 54, 0.8));
+      border: 1px dashed var(--coral-accent);
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+
+    .secret-trigger {
+      background: var(--coral-accent);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 2rem;
+      border-radius: 50px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      min-height: 44px;
+      cursor: pointer;
+      margin-top: 1rem;
+      box-shadow: 0 4px 15px rgba(237, 111, 81, 0.4);
+    }
+
+    .secret-text {
+      display: none;
+      margin-top: 1.5rem;
+      color: var(--text-main);
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    /* Section 7: Footer */
+    footer {
+      padding: 4rem 0 3rem;
+      text-align: center;
+      background: rgba(5, 12, 19, 0.95);
+    }
+
+    .signature {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      color: var(--sand-gold);
+      margin-top: 1rem;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .lightbox.active { display: flex; }
+    .lightbox-content {
+      max-width: 90%;
+      max-height: 80vh;
+      border-radius: 12px;
+      border: 2px solid var(--sand-gold);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      color: #fff;
+      font-size: 2rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Scroll Reveal & Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes heroFadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes rotateCompass {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Accessibility Motion Preference */
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      #sea-canvas { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div data-mawqe3-gate id="mwq-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 30% 20%,#3a1a2a,#1a0d14 70%);font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl">
+  <form id="mwq-form" style="width:100%;max-width:380px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:28px 22px;text-align:center;color:#fff;box-shadow:0 30px 70px rgba(0,0,0,.45)">
+    <div style="font-size:34px;line-height:1">&#128274;</div>
+    <h2 style="margin:14px 0 6px;font-size:21px;font-weight:800">المكان ده ليكي</h2>
+    <p style="margin:0 0 18px;font-size:14px;opacity:.75">اكتبي الكلمة اللي بينا، والباب هيفتح لوحده.</p>
+    <input id="mwq-pass" type="password" autocomplete="off" aria-label="كلمة السر" placeholder="الكلمة هنا" style="width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.28);color:#fff;font-size:16px;text-align:center;outline:none">
+    <button type="submit" style="width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#e57b9a,#c2517a);color:#fff;font-size:16px;font-weight:800;cursor:pointer">افتح</button>
+    <p id="mwq-err" style="margin:12px 0 0;font-size:13px;color:#ffb3c6;min-height:18px"></p>
+  </form>
+</div>
+<script>(function(){var P="2026";var g=document.getElementById('mwq-gate');var de=document.documentElement;de.style.overflow='hidden';var f=document.getElementById('mwq-form');var i=document.getElementById('mwq-pass');var e=document.getElementById('mwq-err');f.addEventListener('submit',function(ev){ev.preventDefault();if(i.value.trim()===P){g.remove();de.style.overflow='';}else{e.textContent='الكلمة مش دي… جرّبي تاني.';i.value='';i.focus();}});setTimeout(function(){try{i.focus();}catch(_){}},400);})();</script>
+
+  <!-- Ambient Wave/Star Background -->
+  <canvas id="sea-canvas"></canvas>
+
+  <!-- Audio Toggle -->
+  <button class="audio-btn" id="audioToggle" aria-label="تشغيل الموسيقى الهادئة">
+    <svg id="soundIconOff" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+    <svg id="soundIconOn" viewBox="0 0 24 24" style="display:none;"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+  </button>
+
+  <main>
+    <!-- Section 1: Hero -->
+    <section class="hero">
+      <div class="container hero-content">
+        <span class="subtitle-badge">حكاية حُب على شط البحر</span>
+        <h1 class="names-title">محمد &amp; نور</h1>
+        <p style="font-size: 1.25rem; color: var(--sand-light);">جمعتنا موجة.. وكملنا السكة سوا</p>
+        <div class="date-tag">
+          <svg class="compass-icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+            <polygon points="12,4 15,12 12,20 9,12" fill="currentColor"/>
+          </svg>
+          <span>الميعاد: ٢٠ يناير ٢٠٢٥</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Countdown -->
+    <section>
+      <div class="container reveal">
+        <h2>فاضل قد إيه على اللمة؟</h2>
+        <p style="text-align: center;">بنعد الأيام والساعات عشان نتجمع في أحلى يوم.</p>
+        <div class="timer-container" id="countdown">
+          <div class="time-card">
+            <span class="time-num" id="days">--</span>
+            <span class="time-label">يوم</span>
+          </div>
+          <div class="time-card">
+            <span class="time-num" id="hours">--</span>
+            <span class="time-label">ساعة</span>
+          </div>
+          <div class="time-card">
+            <span class="time-num" id="minutes">--</span>
+            <span class="time-label">دقيقة</span>
+          </div>
+          <div class="time-card">
+            <span class="time-num" id="seconds">--</span>
+            <span class="time-label">ثانية</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Envelope Letter -->
+    <section>
+      <div class="container reveal">
+        <div class="envelope-wrapper" id="envelope">
+          <h3>رسالة من القلب ✉️</h3>
+          <p style="margin-top: 0.5rem;">اضغط هنا عشان تفتح الجواب..</p>
+          <button class="open-btn" aria-label="افتح الرسالة">افتح الجواب</button>
+          
+          <div class="letter-content">
+            <p><strong>نور ومحمد..</strong></p>
+            <p>من أول يوم تقابلنا فيه على البحر، وعِرفنا إن السفر مش مجرد أماكن بنزورها، السفر هو إنك تلاقي الشخص اللي تحس معاه إنك وصلت لبيتك.</p>
+            <p>البحر علّمنا الهدوء، والسفر علّمنا الصبر، وحبنا علّمنا إن الأيام الحلوة لسة جاية كتيييير.</p>
+            <p>يوم ٢٠ يناير مش مجرد تاريخ، ده بداية رحلة جديدة ومغامرة عمر طويلة هنمشيها ايد في ايد.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Travel Logs -->
+    <section>
+      <div class="container reveal">
+        <h2>محطات في طريقنا 🌊</h2>
+        <div class="travel-grid">
+          <div class="log-card">
+            <h3>⛵ أول مشوار على البحر</h3>
+            <p>صوت الموج والركوة الدافية، والكلام اللي طالع من القلب بدون ترتيب. هناك عرفنا إن روحنا واحدة.</p>
+          </div>
+          <div class="log-card">
+            <h3>🧳 شنطة السفر الأولى</h3>
+            <p>أول رحلة نكتشف فيها أماكن جديدة سوا. الطريق كان طويل بس مع الضحك والحكايات الأوقات عدت في ثانية.</p>
+          </div>
+          <div class="log-card">
+            <h3>🌅 غروب ما يتنسيش</h3>
+            <p>وقفتنا قدام الشمس وهي بتغطس في المية، والوعد اللي قطعناه على نفسنا إننا نفضل سند لبعض.</p>
+          </div>
+          <div class="log-card">
+            <h3>💍 خطوة الفرحة</h3>
+            <p>اليوم اللي قررنا فيه نربط القبطان بالمرسى، ونبدأ رسميا أحلى فصل في حكايتنا.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Gallery (SVG Vector Illustrations for ocean theme) -->
+    <section>
+      <div class="container reveal">
+        <h2>ألبوم الذكريات 📸</h2>
+        <p style="text-align: center;">لقطات من رحلتنا (اضغط على الصورة لتكبيرها)</p>
+        
+        <div class="gallery-grid">
+          <div class="gallery-item" onclick="openLightbox('img1')">
+            <svg viewBox="0 0 400 300" aria-label="شاطئ البحر وقت الغروب" role="img">
+              <rect width="400" height="300" fill="#1e3d59"/>
+              <circle cx="200" cy="180" r="70" fill="#f5f0bb" opacity="0.8"/>
+              <path d="M0 200 Q100 180 200 200 T400 200 L400 300 L0 300 Z" fill="#17b978" opacity="0.4"/>
+              <path d="M0 230 Q100 210 200 230 T400 230 L400 300 L0 300 Z" fill="#072b49"/>
+            </svg>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('img2')">
+            <svg viewBox="0 0 400 300" aria-label="مركب شراعي في عرض البحر" role="img">
+              <rect width="400" height="300" fill="#0b2545"/>
+              <path d="M150 220 L250 220 L230 250 L170 250 Z" fill="#e5b97d"/>
+              <polygon points="200,80 200,210 260,210" fill="#ee6c4d"/>
+              <circle cx="80" cy="70" r="2" fill="#fff"/><circle cx="300" cy="100" r="2" fill="#fff"/>
+            </svg>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('img3')">
+            <svg viewBox="0 0 400 300" aria-label="بوصلة وخريطة سفر" role="img">
+              <rect width="400" height="300" fill="#134074"/>
+              <circle cx="200" cy="150" r="60" stroke="#e5b97d" stroke-width="4" fill="none"/>
+              <polygon points="200,100 215,150 200,200 185,150" fill="#ee6c4d"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Hidden Secret -->
+    <section>
+      <div class="container reveal">
+        <div class="secret-box">
+          <h3 style="color: var(--sand-gold);">في سر استنى هنا.. 🗝️</h3>
+          <p>دوس على الزرار عشان تعرف رسالة سرية خاصة جداً</p>
+          <button class="secret-trigger" id="secretBtn">اكشف السر</button>
+          <div class="secret-text" id="secretContent">
+            <p style="font-size: 1.2rem; color: var(--sand-light); font-family: var(--font-heading);">
+              "البحر ملوش نهاية، وحبنا زي البحر.. كل يوم بيجدد ميّته ويزيد جماله."
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Section 7: Footer Signature -->
+  <footer>
+    <div class="container">
+      <p>في انتظاركم تشاركونا فرحتنا يوم ٢٠ يناير</p>
+      <div class="signature">محمد &amp; نور</div>
+      <p style="font-size: 0.8rem; margin-top: 1.5rem; opacity: 0.6;">صُنعت بحب وشغف للبحر والرِفقة 🌊</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" aria-label="إغلاق الصورة">&times;</button>
+    <div id="lightboxTarget" style="width:90%; max-width:600px; height: auto;"></div>
+  </div>
+
+  <script>
+    /* --------------------------------------------------
+       1. Canvas Motion Background (Waves & Bubbles)
+    -------------------------------------------------- */
+    const canvas = document.getElementById('sea-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+    let isPageVisible = true;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * width;
+        this.y = height + Math.random() * 50;
+        this.size = Math.random() * 3 + 1;
+        this.speedY = Math.random() * 1 + 0.5;
+        this.opacity = Math.random() * 0.5 + 0.2;
+      }
+      update() {
+        this.y -= this.speedY;
+        if (this.y < -10) this.reset();
+      }
+      draw() {
+        ctx.fillStyle = `rgba(123, 188, 176, ${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 35; i++) {
+      particles.push(new Particle());
+    }
+
+    function animateCanvas() {
+      if (!isPageVisible) return;
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateCanvas);
+    }
+    animateCanvas();
+
+    document.addEventListener('visibilitychange', () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible) animateCanvas();
+    });
+
+    /* --------------------------------------------------
+       2. Countdown Timer Logic
+    -------------------------------------------------- */
+    const targetDate = new Date('January 20, 2025 18:00:00').getTime();
+
+    function updateTimer() {
+      const now = new Date().getTime();
+      const difference = targetDate - now;
+
+      if (difference > 0) {
+        const d = Math.floor(difference / (1000 * 60 * 60 * 24));
+        const h = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((difference % (1000 * 60)) / 1000);
+
+        document.getElementById('days').innerText = d < 10 ? '0' + d : d;
+        document.getElementById('hours').innerText = h < 10 ? '0' + h : h;
+        document.getElementById('minutes').innerText = m < 10 ? '0' + m : m;
+        document.getElementById('seconds').innerText = s < 10 ? '0' + s : s;
+      } else {
+        document.getElementById('countdown').innerHTML = "<p style='grid-column:1/-1; font-size:1.4rem; color:var(--sand-gold);'>أهلاً بكم في يوم فرحتنا! 🎉</p>";
+      }
+    }
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+    /* --------------------------------------------------
+       3. IntersectionObserver (Scroll Reveal)
+    -------------------------------------------------- */
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    reveals.forEach(el => observer.observe(el));
+
+    /* --------------------------------------------------
+       4. Interactive Envelope & Secret Toggle
+    -------------------------------------------------- */
+    const envelope = document.getElementById('envelope');
+    envelope.addEventListener('click', () => {
+      envelope.classList.add('open');
+    });
+
+    const secretBtn = document.getElementById('secretBtn');
+    const secretContent = document.getElementById('secretContent');
+    secretBtn.addEventListener('click', () => {
+      secretContent.style.display = 'block';
+      secretBtn.style.display = 'none';
+    });
+
+    /* --------------------------------------------------
+       5. Lightbox functionality
+    -------------------------------------------------- */
+    function openLightbox(id) {
+      const lightbox = document.getElementById('lightbox');
+      const target = document.getElementById('lightboxTarget');
+      target.innerHTML = `<div style="background:#0d1e2e; padding:2rem; border-radius:12px; text-align:center; color:var(--sand-gold);">
+        <p style="font-size:1.5rem; font-family:var(--font-heading);">ذكرة جميلة من الرحلة 🌊</p>
+      </div>`;
+      lightbox.classList.add('active');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+    }
+
+    /* --------------------------------------------------
+       6. WebAudio Synthesizer (Ambient Sea Chords)
+    -------------------------------------------------- */
+    let audioCtx = null;
+    let isPlaying = false;
+    let mainGain = null;
+
+    function initAudio() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      mainGain = audioCtx.createGain();
+      mainGain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      mainGain.connect(audioCtx.destination);
+
+      // Create gentle sea-like warm tones
+      const freqs = [261.63, 329.63, 392.00, 493.88]; // C maj7 chord
+      freqs.forEach(f => {
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+        
+        // LFO for ocean wave effect
+        let lfo = audioCtx.createOscillator();
+        lfo.frequency.setValueAtTime(0.2, audioCtx.currentTime);
+        let lfoGain = audioCtx.createGain();
+        lfoGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        lfo.connect(lfoGain);
+        lfoGain.connect(gain.gain);
+
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(mainGain);
+        
+        osc.start();
+        lfo.start();
+      });
+    }
+
+    const audioBtn = document.getElementById('audioToggle');
+    const iconOff = document.getElementById('soundIconOff');
+    const iconOn = document.getElementById('soundIconOn');
+
+    audioBtn.addEventListener('click', () => {
+      if (!audioCtx) {
+        initAudio();
+        isPlaying = true;
+      } else if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+        isPlaying = true;
+      } else if (isPlaying) {
+        audioCtx.suspend();
+        isPlaying = false;
+      } else {
+        audioCtx.resume();
+        isPlaying = true;
+      }
+
+      if (isPlaying) {
+        iconOff.style.display = 'none';
+        iconOn.style.display = 'block';
+      } else {
+        iconOff.style.display = 'block';
+        iconOn.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
