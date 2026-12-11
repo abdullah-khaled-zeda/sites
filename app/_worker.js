@@ -132,6 +132,7 @@ function stripCode(t) {
 /* ---------------- المراجعة ---------------- */
 
 async function publish(request, env) {
+  const files0 = [];
   const body = await request.json();
   const html = String(body.html || '');
   const password = String(body.password || '').trim().slice(0, 40) || 'بحبك';
@@ -140,7 +141,16 @@ async function publish(request, env) {
   if (limit) return json({ error: limit }, 429);
   const finalHtml = injectGate(html, password);
   const id = slug();
-  const url = await ghPut(env, `${id}/index.html`, new TextEncoder().encode(finalHtml), 'page ' + id);
+  const photos = Array.isArray(body.photos) ? body.photos.slice(0, 4) : [];
+  let url = '';
+  photos.forEach((p, i) => {
+    try {
+      const raw = Uint8Array.from(atob(String(p).split(',').pop()), (c) => c.charCodeAt(0));
+      if (raw.length < 4000000) url = '' , files0.push({ path: `${id}/img/p${i + 1}.jpg`, bytes: raw, msg: 'img ' + i });
+    } catch (e) {}
+  });
+  url = await ghPut(env, `${id}/index.html`, new TextEncoder().encode(finalHtml), 'page ' + id);
+  for (const f of files0) await ghPut(env, f.path, f.bytes, f.msg);
   return json({ url, password });
 }
 
