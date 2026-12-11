@@ -87,15 +87,30 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
 .pub input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font-size:13px;direction:ltr}
 
 @media (max-width:900px){
-  body{overflow:auto}
-  .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
-  .stage{order:1;min-height:0}
-  .frameWrap{padding:10px}
-  .frameWrap.phone iframe#preview{width:100%;max-width:390px;height:100%;border-radius:16px;border:0}
-  .side{order:2;max-height:46dvh}
-  .thread{padding:12px 12px 6px}
-  .msg{max-width:96%;font-size:14px}
+  body{overflow:hidden}
+  .app{display:block;height:100dvh}
+  .side{position:relative;height:100dvh;max-height:none;border-inline-start:0;z-index:1}
+  .stage{position:fixed;inset:0;z-index:60;transform:translateY(101%);transition:transform .38s var(--ease);box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+  body.previewOpen .stage{transform:translateY(0)}
+  .stagebar{padding:10px 12px}
+  .frameWrap{padding:0}
+  .frameWrap iframe#preview{width:100%;height:100%;border-radius:0;border:0}
+  .frameWrap.phone iframe#preview{width:100%;max-width:100%;height:100%;border-radius:0;border:0}
+  .bar{padding:10px 12px}
+  .thread{padding:12px 12px 4px;gap:10px}
+  .msg{max-width:94%;font-size:15.5px;line-height:1.85;padding:12px 15px}
+  .composer{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+  .pwrow{margin-bottom:6px}
+  .pwrow label{font-size:12.5px}
+  .pwrow input{font-size:16px;padding:9px 11px}
+  textarea#say{font-size:16.5px;line-height:1.7;padding:14px 16px;border-radius:20px;min-height:52px}
+  .send{width:52px;height:52px;font-size:20px}
+  .hintline{font-size:12px;margin-top:6px}
+  .peek{display:inline-flex}
 }
+.peek{display:none;align-items:center;gap:6px;border:1px solid rgba(242,170,188,.45);background:rgba(242,170,188,.12);color:var(--rose);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer}
+.closeStage{display:none;border:0;background:rgba(255,255,255,.1);color:var(--ink);border-radius:999px;width:34px;height:34px;font-size:16px;cursor:pointer}
+@media (max-width:900px){ .closeStage{display:grid;place-items:center} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -107,8 +122,9 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
       <a class="brand" href="/"><span class="mk">م</span>موقعك</a>
       <span class="t">الاستوديو</span>
       <span class="sp"></span>
+      <button class="btn closeStage" id="closeStage" type="button" aria-label="اقفل المعاينة">✕</button>
       <button class="btn" id="sizeBtn" type="button" title="بدّل بين شاشة الموبايل والشاشة الكبيرة">📱 موبايل</button>
-      <button class="btn primary" id="pubBtn" type="button" disabled>انشر الصفحة</button>
+      <button class="btn primary" id="pubBtn" type="button" disabled>انشر</button>
     </div>
     <div class="frameWrap" id="frameWrap">
       <div class="empty" id="empty">
@@ -132,6 +148,7 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
     <div class="bar">
       <span class="pill on" id="statePill">جاهز</span>
       <span class="sp"></span>
+      <button class="peek" id="peek" type="button">👀 شوف المعاينة</button>
       <a class="pill" href="/">الرئيسية</a>
     </div>
     <div class="thread" id="thread"></div>
@@ -266,6 +283,9 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
       pubBtn.disabled = false;
     }finally{ state.busy=false; }
   }
+
+  document.getElementById('peek').addEventListener('click', function(){ document.body.classList.add('previewOpen'); });
+  document.getElementById('closeStage').addEventListener('click', function(){ document.body.classList.remove('previewOpen'); });
 
   sendBtn.addEventListener('click', send);
   say.addEventListener('keydown', function(e){
