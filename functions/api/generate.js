@@ -40,8 +40,7 @@ async function handle(request, env) {
       }
     }
     return json({ error: 'not found' }, 404);
-  },
-};
+}
 
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
