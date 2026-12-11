@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>خطوبة محمد ونور | رحلة عمر بدأت من البحر</title>
+  
+  <!-- Google Fonts: Cairo & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-deep: #081b29;
+      --bg-surface: #0e2a3e;
+      --bg-card: #153850;
+      --sand-gold: #e2b774;
+      --sand-light: #f7e7ce;
+      --sea-teal: #1a5f7a;
+      --foam-white: #f4f9f9;
+      --text-muted: #d0e1e9;
+      --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-gold: 0 4px 20px rgba(226, 183, 116, 0.25);
+      --radius-lg: 20px;
+      --radius-sm: 12px;
+      --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Standard Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--foam-white);
+      line-height: 1.85;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    h1, h2, h3, .serif-font {
+      font-family: 'Amiri', serif;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    /* Accessibility Touch Targets & Focus */
+    button, a {
+      touch-action: manipulation;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--sand-gold);
+      outline-offset: 4px;
+    }
+
+    /* Audio Toggle Button */
+    .audio-control {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      background: rgba(14, 42, 62, 0.85);
+      border: 1px solid var(--sand-gold);
+      color: var(--sand-gold);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-soft);
+      transition: var(--transition);
+    }
+
+    .audio-control:hover {
+      transform: scale(1.05);
+      background: var(--sand-gold);
+      color: var(--bg-deep);
+    }
+
+    /* Waves Background Canvas */
+    #waveCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+
+    /* Layout Components */
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    section {
+      padding: 80px 0;
+    }
+
+    /* Scroll Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: var(--transition);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-top: 40px;
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 50px;
+      background: rgba(226, 183, 116, 0.15);
+      color: var(--sand-gold);
+      border: 1px solid var(--sand-gold);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 8vw, 5rem);
+      color: var(--sand-light);
+      margin-bottom: 16px;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 36px;
+    }
+
+    .hero-date-card {
+      background: rgba(14, 42, 62, 0.7);
+      border: 1px solid rgba(226, 183, 116, 0.4);
+      border-radius: var(--radius-lg);
+      padding: 20px 32px;
+      display: inline-block;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-date-card span {
+      display: block;
+      color: var(--sand-gold);
+      font-size: 1.8rem;
+      font-weight: 700;
+      font-family: 'Amiri', serif;
+    }
+
+    /* Countdown Section */
+    .countdown-section {
+      text-align: center;
+      background: var(--bg-surface);
+      border-y: 1px solid rgba(226, 183, 116, 0.2);
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      color: var(--sand-gold);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .section-desc {
+      text-align: center;
+      color: var(--text-muted);
+      margin-bottom: 40px;
+      font-size: 1.05rem;
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .timer-box {
+      background: var(--bg-card);
+      padding: 16px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .timer-val {
+      font-size: clamp(1.5rem, 4vw, 2.4rem);
+      font-weight: 700;
+      color: var(--foam-white);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .timer-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* Passport / Story Section */
+    .passport-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(226, 183, 116, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .passport-stamp {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 80px;
+      height: 80px;
+      border: 2px dashed var(--sand-gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sand-gold);
+      font-size: 0.75rem;
+      transform: rotate(-15deg);
+      opacity: 0.6;
+      text-align: center;
+      font-weight: bold;
+      pointer-events: none;
+    }
+
+    .story-text {
+      font-size: 1.15rem;
+      color: var(--foam-white);
+      margin-bottom: 20px;
+    }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--bg-card);
+    }
+
+    .gallery-item svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition);
+    }
+
+    .gallery-item:hover svg {
+      transform: scale(1.05);
+    }
+
+    .gallery-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px;
+      background: linear-gradient(transparent, rgba(8, 27, 41, 0.9));
+      color: var(--foam-white);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    /* Interactive Envelope Section */
+    .envelope-wrapper {
+      max-width: 500px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .envelope {
+      background: var(--bg-card);
+      border: 1px solid var(--sand-gold);
+      border-radius: var(--radius-lg);
+      padding: 30px 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+    }
+
+    .envelope:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .envelope-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .letter-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.6s ease-in-out, opacity 0.4s ease;
+      opacity: 0;
+      text-align: right;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      padding: 0 20px;
+      margin-top: 16px;
+      border: 1px solid rgba(226, 183, 116, 0.2);
+    }
+
+    .envelope.open .letter-content {
+      max-height: 600px;
+      opacity: 1;
+      padding: 24px 20px;
+    }
+
+    /* Secret Treasure Box Section */
+    .secret-box {
+      text-align: center;
+      background: rgba(14, 42, 62, 0.5);
+      border-radius: var(--radius-lg);
+      padding: 40px 20px;
+      border: 1px dashed rgba(226, 183, 116, 0.4);
+    }
+
+    .btn-gold {
+      background: var(--sand-gold);
+      color: var(--bg-deep);
+      border: none;
+      padding: 14px 32px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      box-shadow: var(--shadow-gold);
+    }
+
+    .btn-gold:hover {
+      background: var(--sand-light);
+      transform: scale(1.03);
+    }
+
+    .secret-message {
+      display: none;
+      margin-top: 24px;
+      font-size: 1.2rem;
+      color: var(--sand-light);
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(8, 27, 41, 0.95);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(5px);
+    }
+
+    .lightbox.active {
+      display: flex;
+    }
+
+    .lightbox-content {
+      max-width: 90%;
+      max-height: 80vh;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--sand-gold);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: var(--foam-white);
+      font-size: 2rem;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 0 60px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    footer p.signature {
+      font-family: 'Amiri', serif;
+      font-size: 1.4rem;
+      color: var(--sand-gold);
+      margin-top: 8px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      #waveCanvas { display: none; }
+    }
+
+    /* Mobile Adaptations */
+    @media (max-width: 480px) {
+      .timer-grid {
+        gap: 6px;
+      }
+      .timer-box {
+        padding: 12px 4px;
+      }
+      .passport-stamp {
+        display: none;
+      }
+      .hero-date-card {
+        padding: 16px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div data-mawqe3-gate id="mwq-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 30% 20%,#3a1a2a,#1a0d14 70%);font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl">
+  <form id="mwq-form" style="width:100%;max-width:380px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:28px 22px;text-align:center;color:#fff;box-shadow:0 30px 70px rgba(0,0,0,.45)">
+    <div style="font-size:34px;line-height:1">&#128274;</div>
+    <h2 style="margin:14px 0 6px;font-size:21px;font-weight:800">المكان ده ليكي</h2>
+    <p style="margin:0 0 18px;font-size:14px;opacity:.75">اكتبي الكلمة اللي بينا، والباب هيفتح لوحده.</p>
+    <input id="mwq-pass" type="password" autocomplete="off" aria-label="كلمة السر" placeholder="الكلمة هنا" style="width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.28);color:#fff;font-size:16px;text-align:center;outline:none">
+    <button type="submit" style="width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#e57b9a,#c2517a);color:#fff;font-size:16px;font-weight:800;cursor:pointer">افتح</button>
+    <p id="mwq-err" style="margin:12px 0 0;font-size:13px;color:#ffb3c6;min-height:18px"></p>
+  </form>
+</div>
+<script>(function(){var P="2026";var g=document.getElementById('mwq-gate');var de=document.documentElement;de.style.overflow='hidden';var f=document.getElementById('mwq-form');var i=document.getElementById('mwq-pass');var e=document.getElementById('mwq-err');f.addEventListener('submit',function(ev){ev.preventDefault();if(i.value.trim()===P){g.remove();de.style.overflow='';}else{e.textContent='الكلمة مش دي… جرّبي تاني.';i.value='';i.focus();}});setTimeout(function(){try{i.focus();}catch(_){}},400);})();</script>
+
+  <!-- Audio Toggle -->
+  <button class="audio-control" id="audioBtn" aria-label="تشغيل الموسيقى الهادئة">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+  </button>
+
+  <!-- Animated Sea Background -->
+  <canvas id="waveCanvas"></canvas>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container reveal">
+      <span class="hero-badge">رحلتنا تبدأ سوا</span>
+      <h1 class="hero-title">محمد & نور</h1>
+      <p class="hero-subtitle">جمعتنا حب السفر وصوت البحر.. والنهارده بنبدأ أول خطوة في أحلى رحلة في حياتنا.</p>
+      <div class="hero-date-card">
+        <small style="color: var(--text-muted); display: block; margin-bottom: 4px;">ميعاد الفرح</small>
+        <span>٢٠ يناير ٢٠٢٦</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Countdown Section -->
+  <section class="countdown-section">
+    <div class="container reveal">
+      <h2 class="section-title">فاضل قد إيه؟</h2>
+      <p class="section-desc">بنعد الأيام والساعات عشان نتقابل في أجمل يوم.</p>
+      
+      <div class="timer-grid" id="countdown">
+        <div class="timer-box">
+          <span class="timer-val" id="days">--</span>
+          <span class="timer-label">يوم</span>
+        </div>
+        <div class="timer-box">
+          <span class="timer-val" id="hours">--</span>
+          <span class="timer-label">ساعة</span>
+        </div>
+        <div class="timer-box">
+          <span class="timer-val" id="minutes">--</span>
+          <span class="timer-label">دقيقة</span>
+        </div>
+        <div class="timer-box">
+          <span class="timer-val" id="seconds">--</span>
+          <span class="timer-label">ثانية</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Passport / Story Section -->
+  <section>
+    <div class="container reveal">
+      <h2 class="section-title">جواز سفر الرحلة</h2>
+      <p class="section-desc">محطات صغيرة عملت حكايتنا</p>
+
+      <div class="passport-card">
+        <div class="passport-stamp">مختوم<br>بالحب</div>
+        <div class="story-text">
+          <strong>المحطة الأولى: شط البحر</strong><br>
+          كل حاجة بدأت بقعدة قدام البحر، كلام عن السفر، والأحلام اللي ملهاش أخر. اكتشفنا إننا مش بس بنحب البحر، إحنا بنحب الحياة لما نكون سوا.
+        </div>
+        <div class="story-text" style="margin-bottom: 0;">
+          <strong>المحطة الثانية: الخطوبة</strong><br>
+          قررنا نربط خطواتنا ببعض، ونبدأ نجهز لبيت يجمع كل الذكريات والصور اللي صورناها واللسه هنصورها في كل مكان نزوره.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery Section -->
+  <section>
+    <div class="container reveal">
+      <h2 class="section-title">ألبوم صورنا</h2>
+      <p class="section-desc">شوية من لحظاتنا الحلوة مع الموج والطريق</p>
+
+      <div class="gallery-grid">
+        <div class="gallery-item" onclick="openLightbox('sunset')">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#1a5f7a;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#e2b774;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#grad1)"/>
+            <circle cx="200" cy="180" r="50" fill="#f7e7ce" opacity="0.8"/>
+            <path d="M0,220 Q100,200 200,220 T400,220 L400,300 L0,300 Z" fill="#081b29" opacity="0.7"/>
+            <text x="50%" y="40%" fill="#ffffff" font-size="20" text-anchor="middle" font-family="Cairo">غروب الشمس على البحر</text>
+          </svg>
+          <div class="gallery-caption">أول سفرية سوا على البحر</div>
+        </div>
+
+        <div class="gallery-item" onclick="openLightbox('travel')">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#0e2a3e;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#1a5f7a;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#grad2)"/>
+            <path d="M50,250 L150,100 L250,250 Z" fill="#153850"/>
+            <path d="M180,250 L280,130 L380,250 Z" fill="#081b29"/>
+            <text x="50%" y="40%" fill="#ffffff" font-size="20" text-anchor="middle" font-family="Cairo">طريق السفر والمعالم</text>
+          </svg>
+          <div class="gallery-caption">المركب اللي جمعتنا</div>
+        </div>
+
+        <div class="gallery-item" onclick="openLightbox('beach')">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="grad3" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#153850;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#081b29;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#grad3)"/>
+            <circle cx="100" cy="80" r="3" fill="#ffffff"/>
+            <circle cx="250" cy="60" r="2" fill="#ffffff"/>
+            <circle cx="320" cy="120" r="3" fill="#ffffff"/>
+            <text x="50%" y="50%" fill="#e2b774" font-size="20" text-anchor="middle" font-family="Cairo">ليلة تحت النجوم</text>
+          </svg>
+          <div class="gallery-caption">قعدة بالليل وصوت الموج</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Envelope Section -->
+  <section>
+    <div class="container reveal">
+      <div class="envelope-wrapper">
+        <h2 class="section-title">رسالة في ازازة</h2>
+        <p class="section-desc">اضغط على الظرف عشان تقرأ الرسالة</p>
+
+        <div class="envelope" id="envelope" onclick="toggleEnvelope()" role="button" aria-expanded="false" tabindex="0">
+          <span class="envelope-icon">✉️</span>
+          <strong style="color: var(--sand-gold); display: block;">رسالة من محمد لنور</strong>
+          
+          <div class="letter-content">
+            <p>يا نور..</p>
+            <p>البحر دايماً كان بالنسبة لي مكان للهدوء، بس لما بقيتي معايا، بقى له طعم تاني. السفر معاكي مش مجرد تغيير أماكن، ده بداية لدنيا جديدة بنبنيها سوا خطوة بخطوة.</p>
+            <p style="margin-top: 12px; color: var(--sand-gold); font-weight: bold;">أوعدك نفضل نكتشف العالم سوا.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Secret Treasure Box Section -->
+  <section>
+    <div class="container reveal">
+      <div class="secret-box">
+        <h2 class="section-title" style="font-size: 1.8rem;">سر صغير مستني الكشف</h2>
+        <p class="section-desc" style="margin-bottom: 20px;">دوس على الزرار عشان تعرف الوجهة الجاية</p>
+        
+        <button class="btn-gold" onclick="revealSecret()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          افتح صندوق السر
+        </button>
+
+        <div class="secret-message" id="secretMsg">
+          🌊 شهر العسل هيكون بين دهب وجزر المالديف! ✈️
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" aria-label="إغلاق الصورة">&times;</button>
+    <div class="lightbox-content" id="lightboxTarget"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>فرحتنا تكتمل بوجودكم معانا</p>
+      <p class="signature">محمد & نور — ٢٠ يناير ٢٠٢٦</p>
+    </div>
+  </footer>
+
+  <script>
+    /* Countdown Timer */
+    const targetDate = new Date('January 20, 2026 18:00:00').getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const difference = targetDate - now;
+
+      if (difference > 0) {
+        const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+        document.getElementById('days').innerText = days;
+        document.getElementById('hours').innerText = hours;
+        document.getElementById('minutes').innerText = minutes;
+        document.getElementById('seconds').innerText = seconds;
+      } else {
+        document.getElementById('countdown').innerHTML = "<p style='color:var(--sand-gold); font-size:1.5rem;'>النهاردة يوم الفرح!</p>";
+      }
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    /* Scroll Reveal with IntersectionObserver */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    /* Canvas Sea Waves Effect */
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, step = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function drawWaves() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(26, 95, 122, 0.15)';
+      ctx.beginPath();
+      
+      for (let x = 0; x <= width; x += 20) {
+        const y = Math.sin((x + step) * 0.005) * 15 + Math.cos((x + step) * 0.01) * 10 + height - 120;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      
+      ctx.lineTo(width, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fill();
+
+      step += 1.2;
+      requestAnimationFrame(drawWaves);
+    }
+    drawWaves();
+
+    /* Interactive Envelope Toggle */
+    function toggleEnvelope() {
+      const env = document.getElementById('envelope');
+      const isExpanded = env.classList.toggle('open');
+      env.setAttribute('aria-expanded', isExpanded);
+    }
+
+    /* Secret Message Trigger */
+    function revealSecret() {
+      const msg = document.getElementById('secretMsg');
+      msg.style.display = 'block';
+    }
+
+    /* Lightbox Modal Logic */
+    function openLightbox(type) {
+      const lightbox = document.getElementById('lightbox');
+      const target = document.getElementById('lightboxTarget');
+      
+      if (type === 'sunset') {
+        target.innerHTML = `<svg width="300" height="225" viewBox="0 0 400 300"><rect width="400" height="300" fill="#1a5f7a"/><circle cx="200" cy="150" r="60" fill="#e2b774"/><text x="50%" y="90%" fill="#fff" text-anchor="middle" font-family="Cairo">غروب ساحر على الشاطئ</text></svg>`;
+      } else if (type === 'travel') {
+        target.innerHTML = `<svg width="300" height="225" viewBox="0 0 400 300"><rect width="400" height="300" fill="#0e2a3e"/><path d="M50,250 L200,80 L350,250 Z" fill="#1a5f7a"/><text x="50%" y="90%" fill="#fff" text-anchor="middle" font-family="Cairo">ذكرى أول السفرية سوا</text></svg>`;
+      } else {
+        target.innerHTML = `<svg width="300" height="225" viewBox="0 0 400 300"><rect width="400" height="300" fill="#081b29"/><circle cx="150" cy="100" r="4" fill="#fff"/><circle cx="250" cy="80" r="5" fill="#e2b774"/><text x="50%" y="90%" fill="#fff" text-anchor="middle" font-family="Cairo">ليلة هادية وموج البحر</text></svg>`;
+      }
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+    }
+
+    /* WebAudio Soft Ambient Generator */
+    let audioCtx = null;
+    let isPlaying = false;
+    let oscillator = null;
+    let gainNode = null;
+
+    document.getElementById('audioBtn').addEventListener('click', () => {
+      if (!isPlaying) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        oscillator = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(220, audioCtx.currentTime); // Gentle A3 tone
+        
+        // Soft volume envelope
+        gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 2);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+
+        isPlaying = true;
+        document.getElementById('audioBtn').style.background = 'var(--sand-gold)';
+        document.getElementById('audioBtn').style.color = 'var(--bg-deep)';
+      } else {
+        if (gainNode) {
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1);
+          setTimeout(() => {
+            oscillator.stop();
+            isPlaying = false;
+            document.getElementById('audioBtn').style.background = 'rgba(14, 42, 62, 0.85)';
+            document.getElementById('audioBtn').style.color = 'var(--sand-gold)';
+          }, 1000);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
