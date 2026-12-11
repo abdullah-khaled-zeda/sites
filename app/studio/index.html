@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الاستوديو · اعمل صفحتك بالمحادثة — موقعك</title>
+<meta name="description" content="اتكلم عادي، والصفحة بتتبني قصادك. عدّل بكلامك، وانشر لما تكون راضي.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=El+Messiri:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0a10; --bg2:#141018; --card:#17121c; --line:rgba(255,255,255,.10);
+  --ink:#f6eef4; --muted:#b7a8b6; --rose:#f2aabc; --rose2:#e5769a; --gold:#e8c98f;
+  --ease:cubic-bezier(.22,.9,.24,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.8;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font-family:inherit}
+
+/* shell */
+.app{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);height:100dvh}
+.side{display:flex;flex-direction:column;min-width:0;background:linear-gradient(180deg,#171220,#100c15);border-inline-start:1px solid var(--line);order:2}
+.stage{min-width:0;position:relative;background:radial-gradient(circle at 30% 0%,#241a2c,#0d0a10 70%);order:1;display:flex;flex-direction:column}
+
+/* header */
+.bar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800}
+.brand .mk{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--rose2),#8d3358);font-size:15px}
+.bar .sp{flex:1}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.03)}
+.pill.on{color:#1a0e14;background:var(--rose);border-color:transparent;font-weight:800}
+
+/* chat */
+.thread{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.msg{max-width:92%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.75;white-space:pre-wrap;word-wrap:break-word;animation:pop .35s var(--ease) both}
+.me{align-self:flex-start;background:linear-gradient(135deg,var(--rose2),#a53f66);color:#fff;border-end-start-radius:6px}
+.ai{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:6px}
+.ai .who{display:block;font-size:11.5px;color:var(--rose);margin-bottom:3px;font-weight:700}
+.sys{align-self:center;font-size:12px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* steps */
+.steps{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.step{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.step .dot{width:7px;height:7px;border-radius:50%;background:#4a3d4a;flex:0 0 auto}
+.step.run .dot{background:var(--rose);box-shadow:0 0 0 0 rgba(242,170,188,.5);animation:pulse 1.4s infinite}
+.step.done{color:#cbb9c8}
+.step.done .dot{background:#79c98b}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,170,188,.45)}70%{box-shadow:0 0 0 9px rgba(242,170,188,0)}100%{box-shadow:0 0 0 0 rgba(242,170,188,0)}}
+
+/* composer */
+.composer{flex:0 0 auto;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#100c15}
+.pwrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pwrow label{font-size:12px;color:var(--muted);white-space:nowrap}
+.pwrow input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px}
+.pwrow input:focus{outline:none;border-color:rgba(242,170,188,.5)}
+.box{display:flex;gap:8px;align-items:flex-end}
+textarea#say{flex:1;min-width:0;resize:none;max-height:120px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;color:var(--ink);padding:11px 13px;font-size:14.5px;line-height:1.6}
+textarea#say:focus{outline:none;border-color:rgba(242,170,188,.55)}
+.send{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--rose2),#a53f66);color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer;transition:.25s var(--ease)}
+.send:disabled{opacity:.45;cursor:default}
+.hintline{font-size:11.5px;color:#8b7b89;margin:7px 2px 0}
+
+/* stage */
+.stagebar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(13,10,16,.7);backdrop-filter:blur(8px)}
+.stagebar .t{font-size:13px;color:var(--muted)}
+.stagebar .sp{flex:1}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;cursor:pointer;transition:.25s var(--ease)}
+.btn:hover{border-color:rgba(242,170,188,.5)}
+.btn.primary{background:linear-gradient(135deg,var(--rose),#d9708f);color:#1a0e14;border-color:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+.frameWrap{flex:1;min-height:0;display:grid;place-items:center;padding:16px}
+.frameWrap.phone{grid-template-columns:auto}
+iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.frameWrap.phone iframe#preview{width:390px;max-width:100%;height:min(844px,100%);border-radius:26px;border:9px solid #241c2b}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}
+.empty .big{font-size:44px;margin-bottom:8px}
+.empty h2{font-size:20px;color:var(--ink);margin:0 0 6px}
+.empty p{font-size:14px;margin:0;max-width:340px}
+
+/* publish card */
+.pub{position:absolute;inset-inline:16px;bottom:16px;background:rgba(20,14,24,.96);border:1px solid rgba(242,170,188,.35);border-radius:18px;padding:14px 16px;display:none;gap:10px;flex-wrap:wrap;align-items:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.pub.show{display:flex;animation:pop .4s var(--ease) both}
+.pub .lbl{font-size:12.5px;color:var(--muted);width:100%}
+.pub input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font-size:13px;direction:ltr}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+  .stage{order:1;min-height:0}
+  .frameWrap{padding:10px}
+  .frameWrap.phone iframe#preview{width:100%;max-width:390px;height:100%;border-radius:16px;border:0}
+  .side{order:2;max-height:46dvh}
+  .thread{padding:12px 12px 6px}
+  .msg{max-width:96%;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section class="stage">
+    <div class="stagebar">
+      <a class="brand" href="/"><span class="mk">م</span>موقعك</a>
+      <span class="t">الاستوديو</span>
+      <span class="sp"></span>
+      <button class="btn" id="sizeBtn" type="button" title="بدّل بين شاشة الموبايل والشاشة الكبيرة">📱 موبايل</button>
+      <button class="btn primary" id="pubBtn" type="button" disabled>انشر الصفحة</button>
+    </div>
+    <div class="frameWrap" id="frameWrap">
+      <div class="empty" id="empty">
+        <div>
+          <div class="big">💌</div>
+          <h2>الصفحة هتظهر هنا</h2>
+          <p>اكتب في المحادثة لمين الصفحة وإيه المناسبة، وأنا أبدأ أصمم قصادك.</p>
+        </div>
+      </div>
+      <iframe id="preview" title="معاينة الصفحة" sandbox="allow-scripts allow-same-origin allow-popups" style="display:none"></iframe>
+    </div>
+    <div class="pub" id="pub">
+      <span class="lbl">الصفحة اتنشرت — ده اللينك:</span>
+      <input id="pubUrl" readonly>
+      <button class="btn" id="copyBtn" type="button">انسخ</button>
+      <a class="btn primary" id="openBtn" target="_blank" rel="noopener">افتح</a>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="bar">
+      <span class="pill on" id="statePill">جاهز</span>
+      <span class="sp"></span>
+      <a class="pill" href="/">الرئيسية</a>
+    </div>
+    <div class="thread" id="thread"></div>
+    <div class="composer">
+      <div class="pwrow">
+        <label for="pw">كلمة السر</label>
+        <input id="pw" placeholder="سيبتها فاضية؟ هنحط كلمة مؤقتة" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="box">
+        <textarea id="say" rows="1" placeholder="اكتب هنا… مثلاً: صفحة عيد ميلاد لسارة، بتحب الوردي والقطط"></textarea>
+        <button class="send" id="send" type="button" aria-label="ابعت">↑</button>
+      </div>
+      <p class="hintline">كل رسالة تعدّل الصفحة. لو ناقص حاجة مهمة هسألك سؤال واحد بس.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function(){
+  var API = '';
+  var state = { html:'', brief:'', password:'', busy:false, published:'' };
+  var thread = document.getElementById('thread');
+  var say = document.getElementById('say');
+  var sendBtn = document.getElementById('send');
+  var pubBtn = document.getElementById('pubBtn');
+  var frame = document.getElementById('preview');
+  var empty = document.getElementById('empty');
+  var pill = document.getElementById('statePill');
+  var pwInput = document.getElementById('pw');
+
+  function el(cls, txt){ var d=document.createElement('div'); d.className=cls; if(txt) d.textContent=txt; return d; }
+  function scrollDown(){ thread.scrollTop = thread.scrollHeight; }
+  function addMe(t){ var m=el('msg me', t); thread.appendChild(m); scrollDown(); }
+  function addAi(t){ var m=el('msg ai'); var w=el('span who','موقعك'); m.appendChild(w); m.appendChild(document.createTextNode(t)); thread.appendChild(m); scrollDown(); return m; }
+  function addSys(t){ var m=el('sys', t); thread.appendChild(m); scrollDown(); return m; }
+  function setState(t){ pill.textContent = t; }
+
+  var STEPS = ['بقرا طلبك…','بفكر في الشكل والألوان…','بكتب الصفحة…','براجعها وبصلّح…','بجهّز المعاينة…'];
+  function addSteps(){
+    var box = el('steps');
+    STEPS.forEach(function(s){ var r=el('step'); r.appendChild(el('dot')); r.appendChild(document.createTextNode(s)); box.appendChild(r); });
+    var wrap = el('msg ai'); wrap.appendChild(box); thread.appendChild(wrap); scrollDown();
+    return {
+      step: function(i, stateName){
+        var rows = box.querySelectorAll('.step');
+        rows.forEach(function(r,idx){ r.className = 'step' + (idx<i?' done':'') + (idx===i && stateName==='run'?' run':''); });
+      },
+      done: function(){ box.querySelectorAll('.step').forEach(function(r){ r.className='step done'; }); },
+      fail: function(msg){ box.querySelectorAll('.step').forEach(function(r){ if(r.className.indexOf('done')<0) r.className='step'; }); }
+    };
+  }
+
+  function ticker(steps, totalMs){
+    var i=0; var t0=Date.now();
+    steps.step(0,'run');
+    var iv=setInterval(function(){
+      var p = (Date.now()-t0)/totalMs;
+      var target = Math.min(STEPS.length-1, Math.floor(p*STEPS.length));
+      if(target>i){ i=target; steps.step(i,'run'); }
+    }, 600);
+    return function(){ clearInterval(iv); };
+  }
+
+  function showPreview(html){
+    state.html = html;
+    frame.style.display='block';
+    empty.style.display='none';
+    frame.srcdoc = html;
+    pubBtn.disabled = false;
+  }
+
+  async function call(path, body){
+    var r = await fetch(API + path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    var j = null;
+    try { j = await r.json(); } catch(e){ j = { error:'رد غير متوقع من السيرفر' }; }
+    if(!r.ok || j.error) throw new Error(j.error || ('خطأ '+r.status));
+    return j;
+  }
+
+  async function send(){
+    var text = say.value.trim();
+    if(!text || state.busy) return;
+    say.value=''; say.style.height='auto';
+    addMe(text);
+    state.busy = true; sendBtn.disabled = true; pubBtn.disabled = true;
+    state.password = pwInput.value.trim();
+    var steps = addSteps();
+    var stop = ticker(steps, state.html ? 26000 : 62000);
+    setState(state.html ? 'بعدّل…' : 'بصمّم…');
+    try{
+      var res;
+      if(!state.html){
+        state.brief = text;
+        res = await call('/api/generate', { brief:text, password:state.password, preview:true });
+        steps.done();
+        showPreview(res.html);
+        addAi('جاهزة! الصفحة اللي قصادك دي هي اللي هتتنشر. شوفها، وقوللي أي تعديل بكلامك — "شيل القسم ده"، "طلّع الصور فوق"، "خلي الكلام أدفى".');
+        if(res.password && !pwInput.value.trim()) pwInput.value = res.password;
+      } else {
+        res = await call('/api/refine', { html:state.html, note:text, password:state.password || pwInput.value.trim() });
+        steps.done();
+        showPreview(res.html);
+        addAi('اتعدّلت. شوف المعاينة.');
+      }
+      setState('جاهز');
+    }catch(err){
+      stop(); steps.fail();
+      addAi('حصلت مشكلة: ' + err.message);
+      setState('وقف');
+    }finally{
+      stop();
+      state.busy=false; sendBtn.disabled=false;
+      pubBtn.disabled = !state.html;
+      scrollDown();
+    }
+  }
+
+  async function publish(){
+    if(!state.html || state.busy) return;
+    state.busy = true; pubBtn.disabled = true; setState('بنشر…');
+    try{
+      var res = await call('/api/publish', { html: state.html, password: state.password || pwInput.value.trim() });
+      state.published = res.url;
+      document.getElementById('pubUrl').value = res.url;
+      document.getElementById('openBtn').href = res.url;
+      document.getElementById('pub').classList.add('show');
+      addAi('اتنشرت 🎉 اللينك ثابت ويفضل شغال. لو عايز تعدّل بعدين، قوللي وأنا أعدّل وأعيد النشر.');
+      setState('اتنشرت');
+    }catch(err){
+      addAi('النشر ماحصلش: ' + err.message);
+      setState('وقف');
+      pubBtn.disabled = false;
+    }finally{ state.busy=false; }
+  }
+
+  sendBtn.addEventListener('click', send);
+  say.addEventListener('keydown', function(e){
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+  });
+  say.addEventListener('input', function(){
+    say.style.height='auto'; say.style.height = Math.min(120, say.scrollHeight) + 'px';
+  });
+  pubBtn.addEventListener('click', publish);
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var i=document.getElementById('pubUrl'); i.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    if(navigator.clipboard) navigator.clipboard.writeText(i.value).catch(function(){});
+    this.textContent='اتنسخ ✓';
+  });
+  document.getElementById('sizeBtn').addEventListener('click', function(){
+    var w=document.getElementById('frameWrap');
+    w.classList.toggle('phone');
+    this.textContent = w.classList.contains('phone') ? '🖥️ شاشة كبيرة' : '📱 موبايل';
+  });
+
+  addAi('أهلًا 👋 اكتب لمين الصفحة وإيه المناسبة — جملة واحدة عادية زي ما بتحكي لحد. أنا هصمم صفحة كاملة، وبعدها تعدّل معايا بكلامك.');
+  addSys('مفيش تسجيل ولا دفع. الصفحة بتتنشر بكلمتك إنت.');
+})();
+</script>
+</body>
+</html>
