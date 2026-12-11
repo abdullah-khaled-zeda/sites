@@ -147,6 +147,18 @@ async function gemini(env, prompt, { system, jsonMode, temperature = 0.95, maxTo
       continue;
     }
   }
+  if (env.AI) {
+    for (const model of ['@cf/meta/llama-3.1-8b-instruct', '@cf/meta/llama-3.3-70b-instruct-fp8-fast']) {
+      try {
+        const msgs = [];
+        if (system) msgs.push({ role: 'system', content: system });
+        msgs.push({ role: 'user', content: prompt });
+        const r = await env.AI.run(model, { messages: msgs, max_tokens: Math.min(4096, maxTokens), temperature });
+        const text = (r && (r.response || r.result || '')) || '';
+        if (String(text).trim().length > 40) return String(text);
+      } catch (e) {}
+    }
+  }
   const e = new Error('busy');
   e.busy = true;
   throw e;
