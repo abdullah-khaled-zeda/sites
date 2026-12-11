@@ -32,6 +32,13 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (url.pathname === '/api/health') return json({ ok: true });
+    if (url.pathname === '/api/refine' && request.method === 'POST') {
+      try {
+        return await refine(request, env);
+      } catch (e) {
+        return json({ error: String(e && e.message || e) }, 500);
+      }
+    }
     if (url.pathname === '/api/generate' && request.method === 'POST') {
       try {
         return await generate(request, env);
@@ -115,6 +122,63 @@ function stripCode(t) {
 }
 
 /* ---------------- المراجعة ---------------- */
+
+function stripFences(t) {
+  return String(t || '').replace(/^\s*```(?:html)?/i, '').replace(/```\s*$/, '').trim();
+}
+
+async function refine(request, env) {
+  const body = await request.json();
+  const html = String(body.html || '');
+  const note = String(body.note || '').trim().slice(0, 400);
+  const password = String(body.password || '').trim().slice(0, 40) || 'بحبك';
+  if (html.length < 2000) return json({ error: 'الصفحة لسه مش جاهزة.' }, 400);
+  if (note.length < 2) return json({ error: 'اكتب التعديل المطلوب.' }, 400);
+  const limit = await checkLimits(env, request, body);
+  if (limit) return json({ error: limit }, 429);
+  const prompt = `دي صفحة HTML كاملة عملتها لعميل، وهوا عايز تعديل:
+
+«${note}»
+
+عدّل الصفحة زي ما طلب بالظبط، من غير ما تغيّر اللي مش طالبه. حافظ على:
+- البنية والأقسام والكلام العربي اللي مش داخل في التعديل.
+- نفس الهوية (ألوان، خطوط، مزاج) إلا لو التعديل بيطلب تغييرها.
+- كل الصور والموسيقى والحركات الموجودة تفضل شغالة.
+- الموبايل ٣٩٠px، RTL، ومفيش أي طلب خارجي غير Google Fonts.
+
+الصفحة الحالية:
+${html.slice(0, 60000)}
+
+ارجع HTML كامل بس، من غير شرح ومن غير \`\`\`.`;
+  const raw = await gemini(env, prompt, { system: CRAFT, temperature: 0.6, maxTokens: 12000 });
+  const out = stripFences(raw);
+  if (out.length < 2000 || !/<\/html>/i.test(out)) return json({ error: 'التعديل رجع ناقص، جرّب تاني.' }, 502);
+  const finalHtml = injectGate(out, password);
+  return json({ html: finalHtml, problems: validate(finalHtml) });
+}
+
+const GATE_MARK = 'data-mawqe3-gate';
+function injectGate(html, password) {
+  if (html.includes(GATE_MARK)) return html;
+  if (/type=["']password["']/i.test(html)) return html;
+  const gate = `
+<div ${GATE_MARK} id="mwq-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 30% 20%,#3a1a2a,#1a0d14 70%);font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl">
+  <form id="mwq-form" style="width:100%;max-width:380px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:28px 22px;text-align:center;color:#fff;box-shadow:0 30px 70px rgba(0,0,0,.45)">
+    <div style="font-size:34px;line-height:1">&#128274;</div>
+    <h2 style="margin:14px 0 6px;font-size:21px;font-weight:800">المكان ده ليكي</h2>
+    <p style="margin:0 0 18px;font-size:14px;opacity:.75">اكتبي الكلمة اللي بينا، والباب هيفتح لوحده.</p>
+    <input id="mwq-pass" type="password" autocomplete="off" aria-label="كلمة السر" placeholder="الكلمة هنا" style="width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.28);color:#fff;font-size:16px;text-align:center;outline:none">
+    <button type="submit" style="width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#e57b9a,#c2517a);color:#fff;font-size:16px;font-weight:800;cursor:pointer">افتح</button>
+    <p id="mwq-err" style="margin:12px 0 0;font-size:13px;color:#ffb3c6;min-height:18px"></p>
+  </form>
+</div>
+<script>(function(){var P=${JSON.stringify(String(password))};var g=document.getElementById('mwq-gate');var de=document.documentElement;de.style.overflow='hidden';var f=document.getElementById('mwq-form');var i=document.getElementById('mwq-pass');var e=document.getElementById('mwq-err');f.addEventListener('submit',function(ev){ev.preventDefault();if(i.value.trim()===P){g.remove();de.style.overflow='';}else{e.textContent='الكلمة مش دي… جرّبي تاني.';i.value='';i.focus();}});setTimeout(function(){try{i.focus();}catch(_){}},400);})();</script>`;
+  const m = html.match(/<body[^>]*>/i);
+  if (!m) return gate + html;
+  const i = m.index + m[0].length;
+  return html.slice(0, i) + gate + html.slice(i);
+}
+
 function validate(html) {
   const p = [];
   const low = html.toLowerCase();
@@ -210,8 +274,9 @@ async function generate(request, env) {
   const html = await writePage(env, brief, password, photos.length, plan);
   const reviewed = await reviewAndFix(env, html, brief);
 
+  const finalHtml = injectGate(reviewed, password);
   const id = slug();
-  const files = [{ path: `${id}/index.html`, bytes: new TextEncoder().encode(reviewed), msg: 'page ' + id }];
+  const files = [{ path: `${id}/index.html`, bytes: new TextEncoder().encode(finalHtml), msg: 'page ' + id }];
   photos.forEach((p, i) => {
     try {
       const raw = Uint8Array.from(atob(String(p).split(',').pop()), (c) => c.charCodeAt(0));
@@ -221,7 +286,7 @@ async function generate(request, env) {
 
   let url = '';
   for (const f of files) url = await ghPut(env, f.path, f.bytes, f.msg);
-  return json({ url, password, reviewed: validate(reviewed).length === 0 });
+  return json({ url, password, reviewed: validate(finalHtml).length === 0 });
 }
 
 async function makePlan(env, brief, password, photoCount) {
