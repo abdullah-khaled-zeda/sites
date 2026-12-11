@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#150a12">
+<title>ليكي إنتي · ٢٧ فبراير</title>
+<meta name="description" content="صفحة صغيرة، فيها حاجات مش بتتقال.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#150a12;
+  --bg2:#1d0f19;
+  --ink:#fbeef1;
+  --muted:#c3a9b4;
+  --rose:#f0a8b8;
+  --rose-deep:#c2627a;
+  --gold:#e8c9a0;
+  --card:rgba(255,255,255,.045);
+  --line:rgba(255,255,255,.10);
+  --ease:cubic-bezier(.2,.72,.28,1);
+  --pad:clamp(18px,5.5vw,40px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.95;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:"Amiri",serif;font-weight:700;margin:0;line-height:1.35}
+p{margin:0}
+.wrap{width:100%;max-width:980px;margin-inline:auto;padding-inline:var(--pad)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(60% 45% at 80% -5%,rgba(240,168,184,.16),transparent 70%),
+    radial-gradient(50% 40% at 5% 30%,rgba(194,98,122,.12),transparent 70%),
+    radial-gradient(70% 50% at 50% 105%,rgba(232,201,160,.10),transparent 70%)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;z-index:2}
+
+/* ===== الباب ===== */
+.gate{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(60% 50% at 50% 0%,#241321,#120810 70%);
+  transition:opacity .9s var(--ease),visibility .9s}
+.gate.open{opacity:0;visibility:hidden;pointer-events:none}
+.gate-card{width:min(92vw,400px);text-align:center;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);border-radius:28px;padding:clamp(24px,6vw,38px);
+  box-shadow:0 40px 90px -50px #000;backdrop-filter:blur(8px)}
+.gate-heart{width:56px;height:56px;margin:0 auto 18px;color:var(--rose);filter:drop-shadow(0 8px 24px rgba(240,168,184,.45));animation:beat 2.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}45%{transform:scale(1.09)}60%{transform:scale(1.02)}}
+.gate h1{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
+.gate p.sub{color:var(--muted);font-size:13.5px;margin-bottom:22px}
+.gate input{width:100%;font-family:inherit;font-size:15px;text-align:center;padding:14px 16px;border-radius:14px;
+  border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);outline:none;transition:.25s}
+.gate input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(240,168,184,.14)}
+.gate button{width:100%;margin-top:10px;font-family:inherit;font-size:15px;font-weight:600;padding:14px;border:0;
+  border-radius:14px;background:linear-gradient(135deg,var(--rose-deep),var(--rose));color:#2a0d16;cursor:pointer;
+  box-shadow:0 16px 34px -18px rgba(240,168,184,.8);transition:transform .3s var(--ease)}
+.gate button:hover{transform:translateY(-2px)}
+.gate .err{min-height:22px;margin-top:10px;font-size:12.5px;color:#ff9aa9}
+.gate .hint{margin-top:14px;font-size:11.5px;color:var(--muted);opacity:.8}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* ===== الصفحة ===== */
+.page{opacity:0;transition:opacity 1.2s var(--ease)}
+.page.on{opacity:1}
+
+.intro{min-height:100svh;display:grid;place-items:center;text-align:center;padding:80px var(--pad) 60px;position:relative;overflow:hidden}
+#petals{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.intro-inner{position:relative;z-index:2}
+.rose-mark{width:66px;height:66px;margin:0 auto 22px;color:var(--rose);opacity:0;animation:bloom 1.6s var(--ease) .2s forwards}
+@keyframes bloom{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+.intro .small{font-size:12px;letter-spacing:3px;color:var(--gold);opacity:0;animation:fadeUp 1s var(--ease) .7s forwards}
+.intro h1{font-size:clamp(38px,12vw,74px);margin:14px 0 0;opacity:0;animation:fadeUp 1.2s var(--ease) 1s forwards}
+.intro h1 em{font-style:normal;color:transparent;background:linear-gradient(120deg,var(--gold),var(--rose) 60%,#ffd9e2);
+  -webkit-background-clip:text;background-clip:text}
+.intro .sub{color:var(--muted);font-size:14px;margin-top:18px;opacity:0;animation:fadeUp 1.2s var(--ease) 1.5s forwards}
+.intro .cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeUp 1s var(--ease) 2s forwards}
+.intro .cue i{width:1px;height:34px;background:linear-gradient(180deg,var(--rose),transparent);animation:cue 2.2s infinite}
+@keyframes cue{0%{transform:scaleY(.2);transform-origin:top}60%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.2);transform-origin:top}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+section{padding-block:clamp(56px,11vw,96px);position:relative}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid var(--line);border-radius:26px;padding:clamp(22px,5vw,40px);box-shadow:0 30px 70px -50px #000}
+.card h2{font-size:clamp(24px,6vw,34px);margin-bottom:14px}
+.card p{color:var(--muted);font-size:14.5px}
+.card p + p{margin-top:12px}
+.kicker{display:block;font-size:11.5px;letter-spacing:2px;color:var(--gold);margin-bottom:10px}
+.prose p{font-size:15px;line-height:2.05;color:#eddfe4}
+
+/* العد التنازلي */
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px}
+.cell{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:16px;padding:14px 6px;text-align:center}
+.cell b{display:block;font-family:"Amiri";font-size:clamp(22px,6.5vw,32px);color:var(--rose);line-height:1.15;font-variant-numeric:tabular-nums}
+.cell span{font-size:10.5px;color:var(--muted)}
+
+/* لحظات */
+.moments{display:grid;gap:12px;margin-top:22px}
+.moment{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;
+  background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.moment .dot{width:10px;height:10px;border-radius:50%;background:var(--rose);margin-top:9px;box-shadow:0 0 0 4px rgba(240,168,184,.12)}
+.moment b{display:block;font-size:11.5px;color:var(--gold);letter-spacing:1px;margin-bottom:3px}
+.moment h3{font-size:18px;margin-bottom:3px}
+.moment p{font-size:13px;color:var(--muted)}
+
+/* الظرف */
+.env-wrap{display:grid;place-items:center;margin-top:24px}
+.env{position:relative;width:min(88vw,340px);aspect-ratio:1.5;cursor:pointer;perspective:900px}
+.env .body{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#2b1622,#1d0f19);
+  border:1px solid rgba(232,201,160,.35);box-shadow:0 30px 60px -40px #000}
+.env .flap{position:absolute;top:0;right:0;left:0;height:62%;transform-origin:top;transition:transform 1s var(--ease);
+  background:linear-gradient(180deg,#3a1e2c,#2b1622);clip-path:polygon(0 0,100% 0,50% 100%);
+  border-bottom:1px solid rgba(232,201,160,.3);z-index:3;border-radius:10px 10px 0 0}
+.env .seal{position:absolute;top:54%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,var(--rose),var(--rose-deep));display:grid;place-items:center;z-index:4;
+  color:#2a0d16;font-family:"Amiri";font-size:20px;box-shadow:0 10px 24px -10px #000;transition:.5s var(--ease)}
+.env.open .flap{transform:rotateX(180deg)}
+.env.open .seal{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+.env .letter{position:absolute;inset:8% 7%;background:#fdf6ef;border-radius:6px;z-index:2;
+  transform:translateY(16%) scale(.96);transition:transform 1s var(--ease) .2s;display:grid;place-items:center;padding:14px;
+  color:#3a2230;font-family:"Amiri";font-size:13px;line-height:1.9;text-align:center}
+.env.open .letter{transform:translateY(-4%) scale(1)}
+.env-hint{font-size:11.5px;color:var(--muted);margin-top:14px}
+.letter-full{margin-top:22px;display:none}
+.letter-full.on{display:block;animation:fadeUp .8s var(--ease)}
+
+/* جاليري */
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.gallery figure{margin:0;border-radius:18px;overflow:hidden;cursor:zoom-in;position:relative;border:1px solid var(--line)}
+.gallery figure:first-child{grid-column:1/-1}
+.gallery img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3;transition:transform 1.2s var(--ease)}
+.gallery figure:first-child img{aspect-ratio:3/2}
+.gallery figure:hover img{transform:scale(1.06)}
+
+/* أسامينا */
+.names{display:grid;gap:10px;margin-top:20px}
+.name-block{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.name-block h3{font-size:20px;color:var(--rose);margin-bottom:4px}
+.name-block p{font-size:13px;color:var(--muted)}
+
+/* السر */
+.secret-wrap{text-align:center;margin-top:24px}
+.secret-heart{background:none;border:0;cursor:pointer;color:var(--rose);padding:10px;transition:transform .3s var(--ease)}
+.secret-heart:hover{transform:scale(1.08)}
+.secret-note{max-height:0;overflow:hidden;opacity:0;transition:max-height .9s var(--ease),opacity .6s}
+.secret-note.on{max-height:400px;opacity:1;margin-top:14px}
+.secret-note p{font-family:"Amiri";font-size:18px;line-height:2;color:var(--gold)}
+
+/* خاتمة */
+.closing{text-align:center;padding-block:clamp(60px,12vw,110px)}
+.closing .big{font-family:"Amiri";font-size:clamp(28px,8vw,52px);line-height:1.6}
+.closing .sig{font-family:"Amiri";font-style:italic;color:var(--rose);font-size:clamp(20px,5vw,26px);margin-top:20px}
+footer{border-top:1px solid var(--line);padding-block:24px;text-align:center;font-size:11px;color:var(--muted)}
+
+/* ثابتة */
+.music{position:fixed;top:14px;inset-inline-start:14px;z-index:60;display:flex;align-items:center;gap:8px;
+  background:rgba(20,10,18,.7);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px 8px 10px;font-size:11.5px;color:var(--muted);cursor:pointer}
+.music .bars{display:flex;gap:2px;align-items:flex-end;height:14px}
+.music .bars i{width:2px;height:4px;background:var(--rose);border-radius:2px;transition:.3s}
+.music.on .bars i{animation:eq .9s infinite ease-in-out}
+.music.on .bars i:nth-child(2){animation-delay:.15s}
+.music.on .bars i:nth-child(3){animation-delay:.3s}
+.music.on .bars i:nth-child(4){animation-delay:.45s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+
+.lb{position:fixed;inset:0;z-index:90;background:rgba(10,4,8,.94);display:none;place-items:center;padding:20px}
+.lb.on{display:grid;animation:fadeUp .3s}
+.lb img{max-width:min(94vw,900px);max-height:84vh;border-radius:10px}
+.lb button{position:absolute;top:18px;inset-inline-end:18px;background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0ms)}
+.reveal.in{opacity:1;transform:none}
+
+@media (min-width:760px){
+  .gallery{grid-template-columns:1.3fr 1fr 1fr}
+  .gallery figure:first-child{grid-column:auto;grid-row:span 2}
+  .gallery figure:first-child img{aspect-ratio:3/4;height:100%}
+  .moments{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  .intro h1,.intro .sub,.intro .small,.intro .cue,.rose-mark{opacity:1!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<div class="gate" id="gate">
+  <div class="gate-card" id="gateCard">
+    <svg class="gate-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg>
+    <h1>المكان ده ليكي</h1>
+    <p class="sub">اكتبي الكلمة اللي بينا، والباب هيفتح لوحده.</p>
+    <input id="pass" type="text" dir="rtl" placeholder="الكلمة هنا" aria-label="الكلمة" autocomplete="off" spellcheck="false">
+    <button id="openBtn">افتح</button>
+    <p class="err" id="err" role="status"></p>
+    <p class="hint">تلميح: السنادى اللي بدأنا فيه — ٤ أرقام.</p>
+  </div>
+</div>
+
+<div class="page" id="page">
+<button class="music" id="musicBtn" aria-pressed="false" aria-label="تشغيل الموسيقى">
+  <span class="bars"><i></i><i></i><i></i><i></i></span><span id="musicTxt">موسيقى</span>
+</button>
+
+<main>
+  <section class="intro">
+    <canvas id="petals" aria-hidden="true"></canvas>
+    <div class="intro-inner">
+      <svg class="rose-mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M32 13c7 3 11 10 11 17 0 8-5 13-11 17-6-4-11-9-11-17 0-7 4-14 11-17z"/>
+        <path d="M22 23c-6 2-9 8-8 14 1 7 6 11 12 13"/><path d="M42 23c6 2 9 8 8 14-1 7-6 11-12 13"/>
+        <path d="M32 27c3 2 5 4 5 7 0 4-2 6-5 8-3-2-5-4-5-8 0-3 2-5 5-7z"/>
+      </svg>
+      <p class="small">لحد ما الدنيا تخلص</p>
+      <h1>كل حاجة <em>ليكي</em></h1>
+      <p class="sub">صفحة صغيرة، عملتها مخصوص. فيها حاجات مش بتتقال في التليفون.</p>
+      <div class="cue" aria-hidden="true"><i></i>انزل لتحت</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card reveal">
+        <span class="kicker">أول حاجة</span>
+        <h2>صباح الخير يا أجمل حاجة حصلتلي</h2>
+        <div class="prose">
+          <p>مش عارف أبدأ منين، فبدأت من هنا. الصفحة دي عملتها عشان الكلام اللي بيتقال بيتنسي، واللي بيتكتب بيفضل.</p>
+          <p>إنتي مش تفصيلة في يومي — إنتي اليوم نفسه. والدنيا بقت أسهل من يوم ٢٧ فبراير ٢٠٢٤.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card reveal">
+        <span class="kicker">باقي على ذكرانا</span>
+        <h2>العد التنازلي</h2>
+        <div class="count">
+          <div class="cell"><b id="cd">٠</b><span>يوم</span></div>
+          <div class="cell"><b id="ch">٠</b><span>ساعة</span></div>
+          <div class="cell"><b id="cm">٠</b><span>دقيقة</span></div>
+          <div class="cell"><b id="cs">٠</b><span>ثانية</span></div>
+        </div>
+        <p style="margin-top:14px;font-size:12.5px">على ٢٧ فبراير — اليوم اللي بدأنا فيه.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card reveal">
+        <span class="kicker">لحظات</span>
+        <h2>حاجات مش هنساه</h2>
+        <div class="moments">
+          <div class="moment reveal"><span class="dot"></span><div><b>٢٧ فبراير ٢٠٢٤</b><h3>أول كلمة</h3><p>قعدنا نتكلم لحد الفجر، والنت كان بيقطع وأنا بفضل أعيد.</p></div></div>
+          <div class="moment reveal" style="--d:80ms"><span class="dot"></span><div><b>٧ أكتوبر ٢٠٢٦</b><h3>أول مرة شوفتك</h3><p>كنت مرتب كلام كتير، وأول ما شوفتك نسيت كله.</p></div></div>
+          <div class="moment reveal" style="--d:160ms"><span class="dot"></span><div><b>كل يوم بعد كده</b><h3>العادي بقى حلو</h3><p>حتى المكالمات اللي ملهاش موضوع بقت أحلى حاجة في اليوم.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card reveal">
+        <span class="kicker">مكتوب بإيدي</span>
+        <h2>جواب</h2>
+        <div class="env-wrap">
+          <div class="env" id="env" role="button" tabindex="0" aria-label="افتح الجواب">
+            <div class="body"></div>
+            <div class="letter">افتحيني…</div>
+            <div class="flap"></div>
+            <div class="seal">ح</div>
+          </div>
+        </div>
+        <p class="env-hint">دوس على الظرف</p>
+        <div class="letter-full" id="letterFull">
+          <div class="prose">
+            <p>لو الدنيا سألتني عن أحسن حاجة عملتها، مش هقول شغل ولا فلوس. هقول: إني عرفتك.</p>
+            <p>أنا عارف إني مش دايماً بقول الكلام الحلو في وقته، ومش دايماً بروق عليكي زي ما إنتي محتاجة. بس أنا بحاول، وبحبك بطريقة مش عارف أشرحها.</p>
+            <p>وأوعدك: اللي جاي أحسن. وأنا مش هسيب إيدك.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card reveal">
+        <span class="kicker">صور</span>
+        <h2>حاجات صغيرة بحبها</h2>
+        <div class="gallery">
+          <figure data-full="img/rose.jpg"><img src="img/rose.jpg" alt="وردة" loading="lazy" width="1400" height="1750"></figure>
+          <figure data-full="img/sunset.jpg"><img src="img/sunset.jpg" alt="غروب" loading="lazy" width="1400" height="933"></figure>
+          <figure data-full="img/stars.jpg"><img src="img/stars.jpg" alt="سماء" loading="lazy" width="1400" height="933"></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card reveal">
+        <span class="kicker">أسامينا</span>
+        <h2>اسمك معناه إيه</h2>
+        <div class="names">
+          <div class="name-block"><h3>ملك</h3><p>اللي بتملك، واللي الكل بيتمنى يكون عنده. ومن يوم ما عرفتك وأنا عارف ليه سموكي كده.</p></div>
+          <div class="name-block"><h3>عبدالله</h3><p>عبد لله، والله خدني في طريقك. أحسن طريق مشيته في حياتي.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card reveal" style="text-align:center">
+        <span class="kicker">حاجة مخبية</span>
+        <h2>في سر هنا</h2>
+        <p style="font-size:13px">دوس على القلب ٣ مرات.</p>
+        <div class="secret-wrap">
+          <button class="secret-heart" id="secret" aria-label="قلب">
+            <svg viewBox="0 0 24 24" width="54" height="54" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg>
+          </button>
+          <div class="secret-note" id="secretNote">
+            <p>«أنا بحبك أكتر من امبارح، وأقل من بكرة.»</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <p class="big reveal">والباقي في الصفحة اللي بعدها…<br>اللي هي عمرنا كله.</p>
+      <p class="sig reveal" style="--d:120ms">عبدالله</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">صفحة خاصة · ٢٧ فبراير</div></footer>
+</div>
+
+<div class="lb" id="lb"><button aria-hidden="true" id="lbClose">×</button><img id="lbImg" alt=""></div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ===== الباب ===== */
+  var gate = document.getElementById('gate'), page = document.getElementById('page'),
+      input = document.getElementById('pass'), err = document.getElementById('err'),
+      card = document.getElementById('gateCard');
+  var WORDS = ['2024','٢٠٢٤'];
+  function unlock(){
+    gate.classList.add('open');
+    page.classList.add('on');
+    document.body.style.overflow = '';
+    startPetals();
+    setTimeout(function(){ if(!playing){} }, 1200);
+  }
+  function tryOpen(){
+    var v = (input.value || '').trim();
+    if(WORDS.indexOf(v) >= 0 || v === '2024'){ err.textContent=''; unlock(); }
+    else { err.textContent = 'الكلمة مش دي… جرّبي تاني.'; card.classList.add('shake'); setTimeout(function(){card.classList.remove('shake');},500); input.value=''; input.focus(); }
+  }
+  document.getElementById('openBtn').addEventListener('click', tryOpen);
+  input.addEventListener('keydown', function(e){ if(e.key === 'Enter') tryOpen(); });
+  document.body.style.overflow = 'hidden';
+
+  /* ===== العد التنازلي ===== */
+  var ar = new Intl.NumberFormat('ar-EG');
+  function nextFeb27(){
+    var now = new Date(), y = now.getFullYear();
+    var t = new Date(y, 1, 27, 0, 0, 0);
+    if(t.getTime() <= now.getTime()) t = new Date(y+1, 1, 27, 0, 0, 0);
+    return t.getTime();
+  }
+  var target = nextFeb27();
+  function pad(n){ return n < 10 ? '٠' + ar.format(n) : ar.format(n); }
+  function tick(){
+    var d = Math.max(0, target - Date.now());
+    document.getElementById('cd').textContent = ar.format(Math.floor(d/864e5));
+    document.getElementById('ch').textContent = pad(Math.floor(d%864e5/36e5));
+    document.getElementById('cm').textContent = pad(Math.floor(d%36e5/6e4));
+    document.getElementById('cs').textContent = pad(Math.floor(d%6e4/1000));
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ===== الظرف ===== */
+  var env = document.getElementById('env'), letterFull = document.getElementById('letterFull'), opened=false;
+  function openEnv(){
+    if(opened) return; opened = true;
+    env.classList.add('open');
+    setTimeout(function(){ letterFull.classList.add('on'); }, 700);
+  }
+  env.addEventListener('click', openEnv);
+  env.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openEnv(); } });
+
+  /* ===== السر ===== */
+  var taps = 0, secret = document.getElementById('secret'), note = document.getElementById('secretNote');
+  secret.addEventListener('click', function(){
+    taps++;
+    secret.style.transform = 'scale(1.15)';
+    setTimeout(function(){ secret.style.transform=''; }, 180);
+    if(taps >= 3) note.classList.add('on');
+  });
+
+  /* ===== الكشف ===== */
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.1,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  /* ===== لايت بوكس ===== */
+  var lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg');
+  document.querySelectorAll('.gallery figure').forEach(function(f){
+    f.addEventListener('click', function(){ lbImg.src = f.dataset.full; lb.classList.add('on'); });
+  });
+  document.getElementById('lbClose').addEventListener('click', function(){ lb.classList.remove('on'); });
+  lb.addEventListener('click', function(e){ if(e.target === lb) lb.classList.remove('on'); });
+
+  /* ===== ورد متساقط ===== */
+  var started=false;
+  function startPetals(){
+    if(started || reduce) return; started = true;
+    var c = document.getElementById('petals'); if(!c) return;
+    var ctx = c.getContext('2d'), ps = [], w, h, dpr = Math.min(2, window.devicePixelRatio||1), raf=null;
+    var cols = ['#f0a8b8','#e8c9a0','#d98a9c','#f6c7d2','#c2627a'];
+    function size(){ var r=c.getBoundingClientRect(); w=r.width; h=r.height; c.width=w*dpr; c.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+    function make(){ ps=[]; for(var i=0;i<Math.min(36,Math.round(w/13));i++) ps.push({
+      x:Math.random()*w, y:Math.random()*h, r:3+Math.random()*5, vy:.22+Math.random()*.55,
+      vx:-.25+Math.random()*.5, rot:Math.random()*6.28, vr:-.012+Math.random()*.024,
+      c:cols[(Math.random()*cols.length)|0], a:.3+Math.random()*.45 }); }
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+      for(var i=0;i<ps.length;i++){
+        var p=ps[i];
+        p.y+=p.vy; p.x+=p.vx+Math.sin(p.y*.01)*.45; p.rot+=p.vr;
+        if(p.y>h+12){ p.y=-12; p.x=Math.random()*w; }
+        if(p.x<-12) p.x=w+12; if(p.x>w+12) p.x=-12;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.globalAlpha=p.a;
+        ctx.fillStyle=p.c; ctx.beginPath(); ctx.ellipse(0,0,p.r,p.r*.6,0,0,6.29); ctx.fill(); ctx.restore();
+      }
+      raf = requestAnimationFrame(draw);
+    }
+    size(); make(); draw();
+    window.addEventListener('resize', function(){ size(); make(); }, {passive:true});
+    document.addEventListener('visibilitychange', function(){ if(document.hidden && raf){ cancelAnimationFrame(raf); raf=null; } else if(!raf && started){ draw(); } });
+  }
+
+  /* ===== موسيقى هادية (WebAudio) ===== */
+  var musicBtn = document.getElementById('musicBtn'), musicTxt = document.getElementById('musicTxt');
+  var actx=null, master=null, timer=null, playing=false, idx=0;
+  var scale = [220.00, 246.94, 261.63, 293.66, 329.63, 392.00, 440.00];
+  var seq = [0,2,4,3,5,4,2,1];
+  function note(f, when, dur, gain, type){
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(gain, when + .06);
+    g.gain.exponentialRampToValueAtTime(.0001, when + dur);
+    o.connect(g); g.connect(master); o.start(when); o.stop(when + dur + .05);
+  }
+  function schedule(){
+    if(!actx) return;
+    var t = actx.currentTime + .06;
+    for(var i=0;i<3;i++){
+      var n = scale[seq[(idx+i)%seq.length]];
+      note(n, t + i*.75, 1.9, .085, 'triangle');
+      if(i===0) note(n/2, t, 3.2, .05, 'sine');
+    }
+    idx = (idx+3)%seq.length;
+  }
+  function startMusic(){
+    if(!actx){
+      var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+      actx = new AC(); master = actx.createGain(); master.gain.value = .5; master.connect(actx.destination);
+    }
+    if(actx.state === 'suspended') actx.resume();
+    playing = true; musicBtn.classList.add('on'); musicBtn.setAttribute('aria-pressed','true');
+    musicTxt.textContent = 'إيقاف';
+    schedule(); timer = setInterval(schedule, 2250);
+  }
+  function stopMusic(){
+    playing = false; musicBtn.classList.remove('on'); musicBtn.setAttribute('aria-pressed','false');
+    musicTxt.textContent = 'موسيقى';
+    if(timer){ clearInterval(timer); timer=null; }
+    if(master && actx){ master.gain.setTargetAtTime(0, actx.currentTime, .25); }
+    setTimeout(function(){ if(!playing && actx){ master.disconnect(); master = actx.createGain(); master.gain.value=.5; master.connect(actx.destination); } }, 800);
+  }
+  musicBtn.addEventListener('click', function(){ playing ? stopMusic() : startMusic(); });
+})();
+</script>
+</body>
+</html>
