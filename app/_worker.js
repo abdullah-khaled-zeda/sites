@@ -32,6 +32,13 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (url.pathname === '/api/health') return json({ ok: true });
+    if (url.pathname === '/api/owner' && request.method === 'POST') {
+      try {
+        return await ownerList(request, env);
+      } catch (e) {
+        return json({ error: String(e && e.message || e) }, 500);
+      }
+    }
     if (url.pathname === '/api/publish' && request.method === 'POST') {
       try {
         return await publish(request, env);
@@ -131,6 +138,47 @@ function stripCode(t) {
 
 /* ---------------- المراجعة ---------------- */
 
+function b64dec(t) {
+  const bin = atob(String(t).replace(/[^A-Za-z0-9+/=]/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+async function ghGetText(env, path) {
+  const [owner, repo] = (env.GH_REPO || 'abdullah-khaled-zeda/sites').split('/');
+  const api = `https://api.github.com/repos/${owner}/${repo}/contents/${encodeURI(path)}?ref=main`;
+  const r = await fetch(api, {
+    headers: { Authorization: 'Bearer ' + env.GH_TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'mawqe3-studio' },
+  });
+  if (!r.ok) return null;
+  const j = await r.json();
+  try { return b64dec(j.content || ''); } catch (e) { return null; }
+}
+
+async function logEntry(env, entry) {
+  try {
+    const cur = await ghGetText(env, 'log/pages.json');
+    let arr = [];
+    if (cur) { try { arr = JSON.parse(cur) || []; } catch (e) { arr = []; } }
+    if (!Array.isArray(arr)) arr = [];
+    arr.unshift(entry);
+    if (arr.length > 800) arr = arr.slice(0, 800);
+    await ghPut(env, 'log/pages.json', new TextEncoder().encode(JSON.stringify(arr)), 'log: ' + entry.url);
+  } catch (e) {}
+}
+
+async function ownerList(request, env) {
+  const body = await request.json().catch(() => ({}));
+  const code = String(body.code || '').trim();
+  if (!env.OWNER_CODE) return json({ error: 'لوحة المالك مش مفعّلة لسه.' }, 503);
+  if (code !== String(env.OWNER_CODE)) return json({ error: 'الكود غلط.' }, 401);
+  const cur = await ghGetText(env, 'log/pages.json');
+  let arr = [];
+  if (cur) { try { arr = JSON.parse(cur) || []; } catch (e) { arr = []; } }
+  return json({ pages: Array.isArray(arr) ? arr : [] });
+}
+
 async function publish(request, env) {
   const files0 = [];
   const body = await request.json();
@@ -151,6 +199,14 @@ async function publish(request, env) {
   });
   url = await ghPut(env, `${id}/index.html`, new TextEncoder().encode(finalHtml), 'page ' + id);
   for (const f of files0) await ghPut(env, f.path, f.bytes, f.msg);
+  await logEntry(env, {
+    ts: new Date().toISOString(),
+    url,
+    slug: id,
+    brief: String(body.brief || '').slice(0, 600),
+    password,
+    photos: photos.length,
+  });
   return json({ url, password });
 }
 
