@@ -32,6 +32,13 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (url.pathname === '/api/health') return json({ ok: true });
+    if (url.pathname === '/api/publish' && request.method === 'POST') {
+      try {
+        return await publish(request, env);
+      } catch (e) {
+        return json({ error: String(e && e.message || e) }, 500);
+      }
+    }
     if (url.pathname === '/api/refine' && request.method === 'POST') {
       try {
         return await refine(request, env);
@@ -123,6 +130,19 @@ function stripCode(t) {
 }
 
 /* ---------------- المراجعة ---------------- */
+
+async function publish(request, env) {
+  const body = await request.json();
+  const html = String(body.html || '');
+  const password = String(body.password || '').trim().slice(0, 40) || 'بحبك';
+  if (html.length < 2000 || !/<\/html>/i.test(html)) return json({ error: 'الصفحة لسه مش جاهزة للنشر.' }, 400);
+  const limit = await checkLimits(env, request, body);
+  if (limit) return json({ error: limit }, 429);
+  const finalHtml = injectGate(html, password);
+  const id = slug();
+  const url = await ghPut(env, `${id}/index.html`, new TextEncoder().encode(finalHtml), 'page ' + id);
+  return json({ url, password });
+}
 
 function stripFences(t) {
   return String(t || '').replace(/^\s*```(?:html)?/i, '').replace(/```\s*$/, '').trim();
@@ -276,6 +296,7 @@ async function generate(request, env) {
   const reviewed = await reviewAndFix(env, html, brief);
 
   const finalHtml = injectGate(reviewed, password);
+  if (body.preview) return json({ html: finalHtml, password, problems: validate(finalHtml) });
   const id = slug();
   const files = [{ path: `${id}/index.html`, bytes: new TextEncoder().encode(finalHtml), msg: 'page ' + id }];
   photos.forEach((p, i) => {
