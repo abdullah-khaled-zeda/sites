@@ -1,0 +1,252 @@
+// Pages Function: POST /api/generate
+/**
+ * مولّد صفحات الحب والمناسبات — Cloudflare Worker
+ * ------------------------------------------------
+ * بيستقبل طلب من الواجهة، يفهمه بالموديل، يولّد صفحة كاملة، يراجعها ويصلّحها،
+ * ينشرها على ريبو GitHub، ويرجّع اللينك.
+ *
+ * المتغيرات (Secrets):
+ *   GEMINI_KEY   مفتاح Google AI Studio
+ *   GH_TOKEN     توكن GitHub (repo scope أو public_repo)
+ * المتغيرات (Vars):
+ *   GH_REPO      abdullah-khaled-zeda/sites
+ *   MODEL        gemini-3.5-flash
+ *   DAILY_CAP    25
+ *   IP_CAP       2
+ *   OWNER_CODE   كود سري يعدّي الحدود (اختياري)
+ * KV binding: SITES_KV
+ */
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400',
+};
+
+const ALLOWED_TOPICS = ['حب', 'فرح', 'خطوبة', 'جواز', 'زواج', 'عيد ميلاد', 'ميلاد', 'ذكرى', 'سنوية',
+  'عيد الأم', 'أم', 'تهنئة', 'مبروك', 'اعتذار', 'أسف', 'ارتباط', 'مناسبة', 'عيد', 'خطوبة'];
+const BIZ_WORDS = ['مطعم', 'عيادة', 'شركة', 'محل', 'منيو', 'أسعار', 'منتجات', 'خدماتنا', 'فاتورة'];
+
+async function handle(request, env) {
+    const url = new URL(request.url);
+    if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (url.pathname === '/api/health') return json({ ok: true });
+    if (url.pathname === '/api/generate' && request.method === 'POST') {
+      try {
+        return await generate(request, env);
+      } catch (e) {
+        return json({ error: String(e && e.message || e) }, 500);
+      }
+    }
+    return json({ error: 'not found' }, 404);
+  },
+};
+
+function json(obj, status = 200) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS },
+  });
+}
+
+/* ---------------- الحماية ---------------- */
+async function checkLimits(env, request, body) {
+  if (env.OWNER_CODE && body.code && String(body.code) === String(env.OWNER_CODE)) return null;
+  const ip = request.headers.get('CF-Connecting-IP') || 'x';
+  const day = new Date().toISOString().slice(0, 10);
+  const kv = env.SITES_KV;
+  if (kv) {
+    const gk = 'c:' + day;
+    const g = parseInt((await kv.get(gk)) || '0', 10);
+    if (g >= parseInt(env.DAILY_CAP || '25', 10)) return 'خلص حد الصفحات النهاردة. جرّب بكرة.';
+    const ik = 'i:' + ip + ':' + day;
+    const i = parseInt((await kv.get(ik)) || '0', 10);
+    if (i >= parseInt(env.IP_CAP || '2', 10)) return 'وصلت لحد الصفحات من الجهاز ده النهاردة.';
+    const ck = 'cd:' + ip;
+    if (await kv.get(ck)) return 'استنى دقيقة بين كل صفحة والتانية.';
+    await kv.put(ck, '1', { expirationTtl: 60 });
+    await kv.put(gk, String(g + 1), { expirationTtl: 90000 });
+    await kv.put(ik, String(i + 1), { expirationTtl: 90000 });
+  }
+  return null;
+}
+
+function offTopic(brief) {
+  const hasAllowed = ALLOWED_TOPICS.some((w) => brief.includes(w));
+  const hasBiz = BIZ_WORDS.some((w) => brief.includes(w));
+  return hasBiz && !hasAllowed;
+}
+
+/* ---------------- الموديل ---------------- */
+async function gemini(env, prompt, { system, jsonMode, temperature = 0.95, maxTokens = 60000 } = {}) {
+  const model = env.MODEL || 'gemini-3.5-flash';
+  const body = {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: {
+      temperature,
+      maxOutputTokens: maxTokens,
+      topP: 0.95,
+      thinkingConfig: { thinkingBudget: 0 },
+    },
+  };
+  if (system) body.systemInstruction = { parts: [{ text: system }] };
+  if (jsonMode) body.generationConfig.responseMimeType = 'application/json';
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_KEY}`,
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+  );
+  const d = await r.json();
+  if (!r.ok) throw new Error('Gemini ' + r.status + ': ' + JSON.stringify(d).slice(0, 200));
+  const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+  const text = parts.map((p) => p.text || '').join('');
+  if (!text.trim()) throw new Error('رد فاضي من الموديل');
+  return text;
+}
+
+function stripCode(t) {
+  let s = String(t).trim();
+  s = s.replace(/^```(?:html)?\s*/i, '').replace(/\s*```$/, '');
+  const i = s.indexOf('<!DOCTYPE');
+  if (i > 0) s = s.slice(i);
+  const j = s.lastIndexOf('</html>');
+  if (j > 0) s = s.slice(0, j + 7);
+  return s.trim();
+}
+
+/* ---------------- المراجعة ---------------- */
+function validate(html) {
+  const p = [];
+  const low = html.toLowerCase();
+  if (html.length < 5000) p.push('الصفحة قصيرة جدًا');
+  if (!low.includes('<!doctype html')) p.push('مفيش doctype');
+  if (!low.includes('dir="rtl"')) p.push('مفيش rtl');
+  if (!low.includes('viewport')) p.push('مفيش viewport');
+  if (!low.includes('</html>')) p.push('الملف مقطوع');
+  if (html.split('<section').length - 1 < 3) p.push('أقسام قليلة');
+  for (const bad of ['lorem ipsum', 'نص تجريبي', 'TODO', 'example.com']) {
+    if (low.includes(bad)) p.push('نص مؤقت: ' + bad);
+  }
+  const ext = html.match(/(?:src|href)="(https?:\/\/[^"]+)"/g) || [];
+  for (const m of ext) {
+    if (!/fonts\.googleapis|fonts\.gstatic|wa\.me|maps\.google/.test(m)) p.push('طلب خارجي: ' + m.slice(0, 60));
+  }
+  if (!low.includes('prefers-reduced-motion')) p.push('مفيش احترام لتقليل الحركة');
+  return p;
+}
+
+async function reviewAndFix(env, html, brief) {
+  const problems = validate(html);
+  const prompt = `دي صفحة ويب اتولدت لطلب العميل: «${brief}».
+
+راجعها كأنك مصمم كبير بيستلم شغل من فريق، وصلّح اللي ضعيف. ركّز على:
+- الشكل على الموبايل ٣٩٠px: مسافات، مقاسات خط، سكرول أفقي، عناصر مقطوعة.
+- التباين والقراءة: نص رمادي فاتح على خلفية داكنة، أو العكس.
+- الإحساس: هل الحركات لطيفة ومحترمة (مش كتير ومش عشوائية)؟
+- الكوبي: هل بيتكلم زي إنسان مصري حقيقي، ولا كلام تسويقي؟ اختصر أي حشو.
+- التفاصيل الناقصة: هل في عنوان واضح، وصف، وتوقيع؟ هل قسم فاضي؟
+${problems.length ? '- المشاكل التقنية دي لازم تتصلح: ' + problems.join(' | ') : ''}
+
+رجّع الملف كامل بعد التصليح (HTML بس، من غير شرح). متغيّرش نوع التصميم ولا المحتوى الشخصي.`;
+
+  const fixed = stripCode(await gemini(env, prompt, { system: CRAFT, temperature: 0.55 }));
+  return fixed.length > 3000 ? fixed : html;
+}
+
+/* ---------------- النشر ---------------- */
+function slug() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let s = 's-';
+  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+
+async function ghPut(env, path, bytes, message) {
+  const [owner, repo] = (env.GH_REPO || 'abdullah-khaled-zeda/sites').split('/');
+  const api = `https://api.github.com/repos/${owner}/${repo}/contents/${encodeURI(path)}`;
+  const headers = {
+    Authorization: 'Bearer ' + env.GH_TOKEN,
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'mawqe3-studio',
+    'Content-Type': 'application/json',
+  };
+  const cur = await fetch(api + '?ref=main', { headers });
+  let sha;
+  if (cur.ok) {
+    const c = await cur.json();
+    sha = c.sha;
+  }
+  const body = { message, branch: 'main', content: b64(bytes) };
+  if (sha) body.sha = sha;
+  const r = await fetch(api, { method: 'PUT', headers, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('GitHub ' + r.status + ' ' + (await r.text()).slice(0, 160));
+  return `https://${owner}.github.io/${repo}/${path.split('/')[0]}/`;
+}
+
+function b64(bytes) {
+  let bin = '';
+  const arr = new Uint8Array(bytes);
+  const chunk = 0x8000;
+  for (let i = 0; i < arr.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, arr.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+/* ---------------- المسار الرئيسي ---------------- */
+async function generate(request, env) {
+  const body = await request.json();
+  const brief = String(body.brief || '').trim().slice(0, 1200);
+  if (brief.length < 8) return json({ error: 'اكتب طلبك في سطرين الأول.' }, 400);
+  if (offTopic(brief)) return json({ error: 'أنا بعمل صفحات حب ومناسبات بس.' }, 400);
+
+  const limit = await checkLimits(env, request, body);
+  if (limit) return json({ error: limit }, 429);
+
+  const password = String(body.password || '').trim().slice(0, 40) || 'بحبك';
+  const photos = Array.isArray(body.photos) ? body.photos.slice(0, 4) : [];
+
+  const plan = await makePlan(env, brief, password, photos.length);
+  const html = await writePage(env, brief, password, photos.length, plan);
+  const reviewed = await reviewAndFix(env, html, brief);
+
+  const id = slug();
+  const files = [{ path: `${id}/index.html`, bytes: new TextEncoder().encode(reviewed), msg: 'page ' + id }];
+  photos.forEach((p, i) => {
+    try {
+      const raw = Uint8Array.from(atob(String(p).split(',').pop()), (c) => c.charCodeAt(0));
+      files.push({ path: `${id}/img/p${i + 1}.jpg`, bytes: raw, msg: 'img ' + i });
+    } catch (e) {}
+  });
+
+  let url = '';
+  for (const f of files) url = await ghPut(env, f.path, f.bytes, f.msg);
+  return json({ url, password, reviewed: validate(reviewed).length === 0 });
+}
+
+async function makePlan(env, brief, password, photoCount) {
+  const prompt = `طلب العميل: «${brief}»
+كلمة السر: ${password} — عدد الصور: ${photoCount}
+
+صمّم خطة بصرية للصفحة. رجّع JSON بس:
+{"direction":"الاتجاه الفني","palette":{"bg":"#","surface":"#","ink":"#","muted":"#","accent":"#","accent2":"#"},
+ "fonts":["عنوان","نص"],"sections":[{"name":"","goal":""}],"motion":["","","",""],"hero":"","copy_tone":""}
+- ٤ لـ٧ أقسام مناسبة للمناسبة نفسها.
+- الخطوط من: Amiri, Cairo, El Messiri, Baloo Bhaijaan 2, Reem Kufi, Tajawal, Almarai, Noto Kufi Arabic, IBM Plex Sans Arabic, Rubik.`;
+  try {
+    const raw = await gemini(env, prompt, { system: CRAFT, jsonMode: true, temperature: 0.9, maxTokens: 1500 });
+    return JSON.parse(raw);
+  } catch (e) {
+    return {
+
+export async function onRequestOptions() {
+  return new Response(null, { headers: CORS });
+}
+
+export async function onRequestPost(context) {
+  try {
+    return await handle(context.request, context.env);
+  } catch (e) {
+    return json({ error: String((e && e.message) || e) }, 500);
+  }
+}
