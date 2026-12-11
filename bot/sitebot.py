@@ -14,7 +14,7 @@
   gemini_key  : مفتاح Google AI Studio (مجاني)
   github_token: توكن GitHub بصلاحية repo (للنشر)
   github_repo : "abdullah-khaled-zeda/sites"
-  model       : اختياري، الافتراضي gemini-2.5-flash
+  model       : اختياري، الافتراضي gemini-3.5-flash
 """
 
 import base64
@@ -79,7 +79,8 @@ CRAFT = r"""
 - طبقة canvas: ورد/قلوب/نجوم/كونفيتي حسب المزاج — DPR-aware، بتتوقف لما الصفحة تختفي.
 - تفاعلات: ظرف بيتفتح، علبة هدية بتتفتح، قلب بيتضغط، باب/كلمة سر، أكورديون، لايت بوكس للصور، عد تنازلي حقيقي، آلة كاتبة، بارالاكس خفيف.
 - موسيقى: لو العميل باعت أغنية → `<audio id="song" src="audio.mp3" loop>` وزرار تشغيل/إيقاف واضح. لو مفيش → موسيقى هادية متولّدة بالكود (WebAudio، سلم بسيط، أربع نوتات كل ٢ ثانية) وزرار يفتحها.
-- كلمة سر (لو طلبها): شاشة باب فيها input، وتتحقق في الـJS، وبعدها تظهر الصفحة. لازم يبقى فيه تلميح لطيف.
+- كلمة سر: الصفحة كلها متقفلة ورا باب فيه input، والتحقق في الـJS، وبعد ما تتكتب صح تظهر الصفحة. لازم يبقى فيه تلميح لطيف تحت الحقل.
+- لو مفيش كلمة سر متاحة، استخدم كلمة مؤقتة واضحة في تلميح، وقول في آخر ردك إنها مؤقتة.
 - حاجات مخبية: عنصر بيتضغط (قلب/وردة/نجمة) بيكشف رسالة مخبية.
 - كل الحركات بـtransform/opacity بس.
 
@@ -131,15 +132,17 @@ PLAN_INSTRUCTION = r"""
 """
 
 QUESTIONS_INSTRUCTION = r"""
-أنت مصمم صفحات شخصية (حب/مناسبات) بتسأل أقل عدد أسئلة ممكنة.
-اقرأ رسالة العميل واستنتج كل حاجة ممكن تستنتجها (النوع، الأسماء، المناسبة، المزاج).
+أنت مصمم صفحات شخصية (حب/مناسبات) بتفهم الكلام الحر وبتسأل أقل عدد أسئلة ممكن.
+اقرأ رسالة العميل واستخرج منها: النوع (حب/فرح-خطوبة/عيد ميلاد/ذكرى/عيد الأم/تهنئة/اعتذار/طلب ارتباط)،
+لمين الصفحة، المناسبة والتاريخ، المزاج، الصور، الأغنية، وكلمة السر.
 رجّع JSON بس بالشكل ده:
-{"type":"نوع الصفحة","mood":"الاتجاه الفني المقترح","questions":["سؤال","سؤال"]}
-- النوع لازم يكون واحد من: "صفحة حب" أو "دعوة فرح/خطوبة" أو "عيد ميلاد" أو "ذكرى سنوية" أو "عيد الأم" أو "تهنئة" أو "اعتذار" أو "طلب ارتباط".
-- الأسئلة: ٠ لـ٣ بالكتير، قصيرة بالمصري، وأجوبتها سهلة.
-- اسأل بس عن الحاجات اللي بتغيّر التصميم ومش موجودة: (١) الصفحة لمين واسمه إيه، (٢) المناسبة والتاريخ، (٣) فيها إيه: صور؟ أغنية/موسيقى؟ كلمة سر؟ حاجات مخبية؟
-- ممنوع تسأل عن أي حاجة العميل قالها. لو الرسالة فيها كل ده، رجّع "questions": [].
-- لو الرسالة عن نشاط تجاري (مطعم/عيادة/شركة)، رجّع "type":"خارج النطاق" و"questions": [].
+{"type":"نوع الصفحة","for":"لمين","occasion":"المناسبة","date":"التاريخ","mood":"الاتجاه الفني","missing":["password","photos","music"],"questions":["سؤال","سؤال"]}
+- questions: من ٠ لـ٣، كل سؤال في سطر واحد، بصياغتك إنت، بالمصري، ومختصر.
+- اسأل بس عن اللي ناقص فعلًا. ممنوع تسأل عن حاجة العميل قالها.
+- كلمة السر مهمة: لو العميل مذكرش كلمة سر، لازم يكون فيه سؤال واحد عنها (وبلطف، لأنها اختيارية).
+- الصور والموسيقى: لو مش واضحة، اجمعهم في سؤال واحد.
+- ممنوع أي كلام عن خدمات أو منيو أو أسعار أو منتجات أو أرقام تواصل — الصفحات دي شخصية.
+- لو الرسالة عن نشاط تجاري، رجّع "type":"خارج النطاق" و"questions": [].
 """
 
 
@@ -279,28 +282,70 @@ def save_state(st):
 # ----------------------------------------------------------------------------
 # Gemini
 # ----------------------------------------------------------------------------
+# ترتيب الموديلات: الأول اللي بنجربه، وبعده بدائل لو الموديل اتقفل لحسابات جديدة
+MODEL_CHAIN = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash"]
+
+
+def _models_to_try(cfg):
+    first = (cfg.get("model") or "").strip()
+    out = []
+    if first:
+        out.append(first)
+    for m in MODEL_CHAIN:
+        if m not in out:
+            out.append(m)
+    return out
+
+
+def _remember_model(cfg, model):
+    try:
+        if cfg.get("model") != model and os.path.exists(CONFIG_PATH):
+            cfg["model"] = model
+            save_config(cfg)
+            log("model switched to %s" % model)
+    except Exception:
+        pass
+
+
 def gemini(cfg, prompt, system=None, temperature=0.95, max_tokens=60000, json_mode=False):
-    model = cfg.get("model") or "gemini-2.5-flash"
     key = cfg.get("gemini_key", "")
     if not key:
         raise RuntimeError("مفتاح Gemini مش موجود في config.json")
-    url = GEMINI.format(model=model, key=key)
     payload = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens, "topP": 0.95},
+        "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens, "topP": 0.95,
+                             "thinkingConfig": {"thinkingBudget": 0}},
     }
     if system:
         payload["systemInstruction"] = {"parts": [{"text": system}]}
     if json_mode:
         payload["generationConfig"]["responseMimeType"] = "application/json"
-    status, res = http_json(url, payload, timeout=300)
-    if status != 200:
-        raise RuntimeError("Gemini %s: %s" % (status, str(res)[:300]))
-    try:
-        parts = res["candidates"][0]["content"]["parts"]
-        return "".join(p.get("text", "") for p in parts)
-    except Exception:
-        raise RuntimeError("رد Gemini غير متوقع: %s" % str(res)[:300])
+
+    last_err = None
+    for model in _models_to_try(cfg):
+        url = GEMINI.format(model=model, key=key)
+        status, res = http_json(url, payload, timeout=300)
+        if status == 200:
+            try:
+                parts = res["candidates"][0]["content"]["parts"]
+                text = "".join(p.get("text", "") for p in parts)
+            except Exception:
+                raise RuntimeError("رد Gemini غير متوقع: %s" % str(res)[:300])
+            if not text.strip():
+                fr = (res.get("candidates") or [{}])[0].get("finishReason", "?")
+                last_err = "رد فاضي (finishReason=%s) من %s" % (fr, model)
+                log(last_err)
+                continue
+            if model != cfg.get("model"):
+                _remember_model(cfg, model)
+            return text
+        msg = str(res)[:400]
+        last_err = "Gemini %s (%s): %s" % (model, status, msg)
+        log(last_err)
+        if status in (404, 400) or status == 503:
+            continue
+        raise RuntimeError(last_err)
+    raise RuntimeError(last_err or "مفيش موديل Gemini شغال")
 
 
 def strip_code(text):
@@ -518,7 +563,6 @@ WELCOME = (
     "• الصفحة لمين واسمه إيه\n"
     "• المناسبة والتاريخ\n"
     "• وإيه اللي عايز يظهر فيها (صور، موسيقى، كلمة سر، حاجات مخبية)\n\n"
-    "مثال: «صفحة حب لملك، بدأنا ٢٧ فبراير ٢٠٢٤، عايز فيها صور وكلمة سر وموسيقى»\n\n"
     "تقدر تبعت صور وأغنية مع الرسالة، وأنا أحطهم في الصفحة."
 )
 
@@ -658,9 +702,9 @@ def handle_text(cfg, chat_id, text, st):
         except Exception as e:
             log("questions error: %s" % e)
             data = {"type": "", "mood": "", "questions": [
-                "إيه اللي لازم يظهر في الصفحة؟ (خدمات/منيو/أسعار/صور…)",
-                "فيه صور ولا أرتّب أشكال؟ وعايز موسيقى؟",
-                "رقم الواتساب اللي الزوار يطلبوا عليه؟"]}
+                "الصفحة لمين؟ واسمه إيه؟",
+                "المناسبة إيه؟ وتاريخها؟",
+                "في صور أو أغنية تبعتهم؟ وعايز كلمة سر؟"]}
         ALLOWED = ("حب","فرح","خطوبة","عيد ميلاد","ذكرى","عيد الأم","تهنئة","اعتذار","ارتباط","مناسبة")
         tval = str(data.get("type", ""))
         if "خارج النطاق" in tval or (tval and not any(a in tval for a in ALLOWED)):
@@ -849,7 +893,7 @@ def cmd_setup():
         if val:
             cfg[key] = val
     cfg.setdefault("github_repo", "abdullah-khaled-zeda/sites")
-    cfg.setdefault("model", "gemini-2.5-flash")
+    cfg.setdefault("model", "gemini-3.5-flash")
     save_config(cfg)
     print("\nاتحفظ في %s" % CONFIG_PATH)
 
