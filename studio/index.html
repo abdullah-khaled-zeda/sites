@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#140b12">
+<title>موقعك · اعمل صفحة للي بتحبه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#140b12;--ink:#fbefF3;--muted:#c3a9b4;--rose:#f0a8b8;--gold:#e8c9a0;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--ease:cubic-bezier(.2,.72,.28,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,sans-serif;line-height:1.85;min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+ radial-gradient(55% 40% at 85% -5%,rgba(240,168,184,.18),transparent 70%),
+ radial-gradient(45% 35% at 5% 25%,rgba(232,201,160,.10),transparent 70%),
+ radial-gradient(70% 50% at 50% 110%,rgba(194,98,122,.14),transparent 70%)}
+.wrap{position:relative;z-index:2;width:100%;max-width:680px;margin:0 auto;padding:clamp(24px,6vw,56px) clamp(16px,5vw,32px) 80px}
+.hero{text-align:center;margin-bottom:28px}
+.hero .k{font-size:11.5px;letter-spacing:3px;color:var(--gold)}
+h1{font-family:"Amiri",serif;font-size:clamp(30px,8.5vw,50px);margin:10px 0 0;line-height:1.3}
+h1 em{font-style:normal;color:transparent;background:linear-gradient(120deg,var(--gold),var(--rose) 60%,#ffd9e2);-webkit-background-clip:text;background-clip:text}
+.hero p{color:var(--muted);font-size:14px;margin-top:12px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4.5vw,28px);box-shadow:0 30px 70px -50px #000}
+label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+textarea,input[type=text]{width:100%;font-family:inherit;font-size:15px;line-height:1.9;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);outline:none;transition:.25s}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(240,168,184,.13)}
+.row{display:grid;gap:14px;margin-top:16px}
+@media(min-width:560px){.row.two{grid-template-columns:1fr 1fr}}
+.hintline{font-size:11.5px;color:var(--muted);margin-top:6px}
+.btn{width:100%;margin-top:20px;font-family:inherit;font-size:16px;font-weight:700;padding:16px;border:0;border-radius:16px;
+ background:linear-gradient(135deg,#c2627a,var(--rose));color:#2a0d16;cursor:pointer;transition:transform .3s var(--ease),opacity .3s;
+ box-shadow:0 18px 40px -20px rgba(240,168,184,.8)}
+.btn:hover{transform:translateY(-2px)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.status{margin-top:16px;font-size:13.5px;color:var(--muted);min-height:22px;display:flex;align-items:center;gap:8px}
+.spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--rose);animation:spin .9s linear infinite;display:none}
+.busy .spinner{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result{margin-top:20px;border:1px solid rgba(240,168,184,.35);background:rgba(240,168,184,.07);border-radius:20px;padding:18px;display:none}
+.result.on{display:block;animation:up .6s var(--ease)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.result h3{margin:0 0 6px;font-size:17px}
+.result a{display:block;word-break:break-all;color:var(--rose);font-size:14px;margin:6px 0 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions a,.actions button{flex:1;min-width:120px;text-align:center;font-family:inherit;font-size:13.5px;font-weight:600;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;text-decoration:none;transition:.25s}
+.actions a:hover,.actions button:hover{background:rgba(255,255,255,.12)}
+.pw{font-size:12.5px;color:var(--gold);margin-top:10px}
+.examples{margin-top:22px;font-size:12.5px;color:var(--muted)}
+.examples a{color:var(--rose);text-decoration:none;border-bottom:1px solid rgba(240,168,184,.3)}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.photos img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+footer{text-align:center;font-size:11px;color:var(--muted);margin-top:36px;opacity:.75}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="k">موقعك</span>
+    <h1>اعمل صفحة <em>للي بتحبه</em></h1>
+    <p>اكتب اللي في دماغك بكلامك — المناسبة، لمين، والتفاصيل اللي نفسك فيها. والباقي عليا.</p>
+  </div>
+
+  <div class="card">
+    <label for="brief">طلبك</label>
+    <textarea id="brief" placeholder="مثال: صفحة حب لمريم، عيد ميلادها ٢١ سبتمبر، عايز فيها صورنا وأغنية ورسالة طويلة، وكلمة سر تكون تاريخ أول مرة اتكلمنا"></textarea>
+
+    <div class="row two">
+      <div>
+        <label for="pass">كلمة السر (اختياري)</label>
+        <input id="pass" type="text" placeholder="تاريخ، اسم، أي حاجة بينكم">
+        <p class="hintline">لو سبتها فاضية هنحط كلمة مؤقتة وتقدر تغيّرها بعدين.</p>
+      </div>
+      <div>
+        <label for="photos">صور (اختياري — لحد ٣)</label>
+        <input id="photos" type="file" accept="image/*" multiple style="font-size:12.5px;color:var(--muted)">
+        <div class="photos" id="thumbs"></div>
+      </div>
+    </div>
+
+    <button class="btn" id="go">اعمل الصفحة</button>
+    <div class="status" id="status"><span class="spinner"></span><span id="statusText"></span></div>
+
+    <div class="result" id="result">
+      <h3>صفحتك جاهزة 🎉</h3>
+      <a id="link" href="#" target="_blank" rel="noopener"></a>
+      <p class="pw" id="pwLine"></p>
+      <div class="actions">
+        <a id="open" href="#" target="_blank" rel="noopener">افتح الصفحة</a>
+        <button id="copy">انسخ اللينك</button>
+      </div>
+    </div>
+
+    <div class="examples">
+      أمثلة: <a href="https://abdullah-khaled-zeda.github.io/sites/love/" target="_blank" rel="noopener">صفحة حب</a> ·
+      <a href="https://abdullah-khaled-zeda.github.io/sites/wedding/" target="_blank" rel="noopener">دعوة فرح</a> ·
+      <a href="https://abdullah-khaled-zeda.github.io/sites/birthday/" target="_blank" rel="noopener">عيد ميلاد</a>
+    </div>
+  </div>
+
+  <footer>صفحات حب ومناسبات · بتفضل على لينك ثابت</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var API = window.MAWQE3_API || 'https://mawqe3.<account>.workers.dev';
+  var brief = document.getElementById('brief'), pass = document.getElementById('pass');
+  var fileInput = document.getElementById('photos'), thumbs = document.getElementById('thumbs');
+  var go = document.getElementById('go'), status = document.getElementById('status'), statusText = document.getElementById('statusText');
+  var result = document.getElementById('result'), link = document.getElementById('link'), open = document.getElementById('open');
+  var copyBtn = document.getElementById('copy'), pwLine = document.getElementById('pwLine');
+  var photos = [];
+
+  fileInput.addEventListener('change', function(){
+    photos = []; thumbs.innerHTML = '';
+    Array.prototype.slice.call(fileInput.files || []).slice(0,3).forEach(function(f){
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onload = function(){
+        var c = document.createElement('canvas'), max = 1200;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        photos.push(c.toDataURL('image/jpeg', 0.82));
+        var t = document.createElement('img'); t.src = url; thumbs.appendChild(t);
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    });
+  });
+
+  var steps = ['بقرا طلبك…','بفكر في الشكل والألوان…','بكتب الصفحة…','براجعها وبصلّح…','بنشرها…'];
+  var timer = null, si = 0;
+  function startSteps(){
+    si = 0; statusText.textContent = steps[0]; status.classList.add('busy');
+    timer = setInterval(function(){ si = Math.min(steps.length-1, si+1); statusText.textContent = steps[si]; }, 14000);
+  }
+  function stopSteps(msg, busy){
+    if(timer){ clearInterval(timer); timer = null; }
+    status.classList.toggle('busy', !!busy);
+    statusText.textContent = msg || '';
+  }
+
+  go.addEventListener('click', function(){
+    var text = (brief.value || '').trim();
+    if(text.length < 8){ brief.focus(); stopSteps('اكتب طلبك الأول 🙂'); return; }
+    go.disabled = true; result.classList.remove('on');
+    startSteps();
+    fetch(API.replace(/\/$/,'') + '/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ brief: text, password: pass.value.trim(), photos: photos })
+    }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+      .then(function(res){
+        if(!res.ok || !res.d || !res.d.url){
+          stopSteps((res.d && res.d.error) || 'حصلت مشكلة، جرّب تاني.');
+          go.disabled = false; return;
+        }
+        stopSteps('خلصت ✅');
+        link.textContent = res.d.url; link.href = res.d.url; open.href = res.d.url;
+        pwLine.textContent = 'كلمة السر: ' + (res.d.password || '—');
+        result.classList.add('on');
+        go.disabled = false;
+      })
+      .catch(function(){
+        stopSteps('النت قطع أو السيرفر مش متاح. جرّب تاني.');
+        go.disabled = false;
+      });
+  });
+
+  copyBtn.addEventListener('click', function(){
+    var t = link.textContent;
+    if(navigator.clipboard) navigator.clipboard.writeText(t);
+    copyBtn.textContent = 'اتنسخ ✓';
+    setTimeout(function(){ copyBtn.textContent = 'انسخ اللينك'; }, 1600);
+  });
+})();
+</script>
+</body>
+</html>
