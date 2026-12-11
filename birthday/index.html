@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fff7f2">
+<title>كل سنة وإنتي طيبة · ٢١ سبتمبر</title>
+<meta name="description" content="صفحة عيد ميلاد صغيرة، فيها حاجات بحبها فيكي.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Cairo:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff7f2;
+  --ink:#2c1f2a;
+  --muted:#8a7480;
+  --pink:#f39ab3;
+  --pink-deep:#d96b8a;
+  --cream:#ffe9dc;
+  --gold:#d9a441;
+  --mint:#bfe3d0;
+  --line:rgba(44,31,42,.10);
+  --card:#fff;
+  --ease:cubic-bezier(.2,.75,.3,1);
+  --pad:clamp(18px,5.5vw,40px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.9;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:"Baloo Bhaijaan 2",system-ui,sans-serif;font-weight:800;margin:0;line-height:1.4}
+p{margin:0}
+.wrap{width:100%;max-width:940px;margin-inline:auto;padding-inline:var(--pad)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(50% 35% at 90% 0%,rgba(243,154,179,.20),transparent 70%),
+    radial-gradient(45% 35% at 0% 25%,rgba(191,227,208,.25),transparent 70%),
+    radial-gradient(60% 40% at 50% 100%,rgba(255,233,220,.7),transparent 70%)}
+main{position:relative;z-index:2}
+
+/* الهيرو */
+.hero{min-height:100svh;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;padding:80px var(--pad) 60px}
+#confetti{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hero-inner{position:relative;z-index:2}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:8px 16px;font-size:12px;font-weight:600;color:var(--pink-deep);
+  box-shadow:0 12px 30px -22px rgba(44,31,42,.5)}
+.hero h1{font-size:clamp(34px,10vw,68px);margin-top:18px}
+.hero h1 span{color:var(--pink-deep);display:block}
+.hero .sub{color:var(--muted);font-size:15px;margin-top:16px;max-width:34ch;margin-inline:auto}
+.hero .cake{width:min(78vw,320px);margin:26px auto 0;border-radius:26px;overflow:hidden;
+  box-shadow:0 30px 60px -34px rgba(44,31,42,.5);border:6px solid #fff;transform:rotate(-2deg);
+  transition:transform .6s var(--ease)}
+.hero .cake:hover{transform:rotate(0) scale(1.02)}
+.hero .cue{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:8px}
+.hero .cue i{width:1px;height:32px;background:linear-gradient(180deg,var(--pink),transparent);animation:cue 2.2s infinite}
+@keyframes cue{0%{transform:scaleY(.2);transform-origin:top}60%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.2);transform-origin:top}}
+
+section{padding-block:clamp(50px,10vw,88px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:clamp(20px,5vw,36px);
+  box-shadow:0 26px 60px -46px rgba(44,31,42,.5)}
+.kicker{display:block;font-size:11.5px;letter-spacing:1.5px;color:var(--pink-deep);margin-bottom:8px;font-weight:700}
+.card h2{font-size:clamp(22px,5.5vw,32px);margin-bottom:10px}
+.card p{color:var(--muted);font-size:14.5px}
+.card p + p{margin-top:10px}
+
+/* الهدية */
+.gift-wrap{display:grid;place-items:center;margin-top:22px}
+.gift{width:min(70vw,220px);cursor:pointer;position:relative}
+.gift .box{aspect-ratio:1;border-radius:18px;background:linear-gradient(160deg,#f7b7c8,#e2809c);
+  box-shadow:0 26px 50px -30px rgba(217,107,138,.9);position:relative;overflow:hidden;transition:transform .5s var(--ease)}
+.gift .box::before,.gift .box::after{content:"";position:absolute;background:#fff4f7;opacity:.9}
+.gift .box::before{top:0;bottom:0;left:50%;width:16%;transform:translateX(-50%)}
+.gift .box::after{left:0;right:0;top:50%;height:16%;transform:translateY(-50%)}
+.gift .lid{position:absolute;top:-6%;left:-4%;right:-4%;height:26%;border-radius:14px;
+  background:linear-gradient(160deg,#f9c7d5,#ef9fb4);box-shadow:0 10px 20px -14px rgba(217,107,138,.9);
+  transition:transform .8s var(--ease);z-index:3}
+.gift .bow{position:absolute;top:-22%;left:50%;transform:translateX(-50%);font-size:34px;transition:.6s var(--ease);z-index:4}
+.gift.open .lid{transform:translateY(-120%) rotate(-8deg)}
+.gift.open .bow{transform:translate(-50%,-60%) scale(.8);opacity:0}
+.gift.open .box{transform:scale(.98)}
+.gift-hint{font-size:12px;color:var(--muted);margin-top:14px}
+.gift-note{max-height:0;overflow:hidden;opacity:0;transition:max-height .9s var(--ease),opacity .7s;text-align:center}
+.gift-note.on{max-height:420px;opacity:1;margin-top:18px}
+.gift-note p{font-size:15px;color:var(--ink);line-height:2}
+
+/* أسباب */
+.reasons{display:grid;gap:10px;margin-top:18px}
+.reason{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);
+  border-radius:16px;padding:14px 16px;font-size:14px}
+.reason b{color:var(--pink-deep);font-family:"Baloo Bhaijaan 2";font-size:16px;flex:0 0 auto}
+
+/* صور */
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.photos figure{margin:0;border-radius:18px;overflow:hidden;border:5px solid #fff;box-shadow:0 18px 40px -30px rgba(44,31,42,.5);cursor:zoom-in}
+.photos figure:nth-child(odd){transform:rotate(-1.5deg)}
+.photos figure:nth-child(even){transform:rotate(1.5deg)}
+.photos img{width:100%;height:100%;object-fit:cover;aspect-ratio:1;transition:transform 1s var(--ease)}
+.photos figure:hover img{transform:scale(1.05)}
+
+/* أمنية */
+.wish{background:linear-gradient(150deg,#fff0f4,#ffe7d9);border:1px solid rgba(217,107,138,.2);
+  border-radius:26px;padding:clamp(24px,6vw,44px);text-align:center}
+.wish h2{font-size:clamp(22px,5.5vw,30px);margin-bottom:12px}
+.wish p{color:#6b5560;font-size:15px;line-height:2.05}
+.wish .sig{font-family:"Baloo Bhaijaan 2";color:var(--pink-deep);font-size:19px;margin-top:18px}
+
+/* موسيقى */
+.music{position:fixed;top:14px;inset-inline-start:14px;z-index:60;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px 8px 10px;font-size:11.5px;color:var(--muted);cursor:pointer;box-shadow:0 12px 30px -24px rgba(44,31,42,.6)}
+.music .bars{display:flex;gap:2px;align-items:flex-end;height:14px}
+.music .bars i{width:2px;height:4px;background:var(--pink-deep);border-radius:2px;transition:.3s}
+.music.on .bars i{animation:eq .9s infinite ease-in-out}
+.music.on .bars i:nth-child(2){animation-delay:.15s}
+.music.on .bars i:nth-child(3){animation-delay:.3s}
+.music.on .bars i:nth-child(4){animation-delay:.45s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+
+.lb{position:fixed;inset:0;z-index:90;background:rgba(44,31,42,.92);display:none;place-items:center;padding:20px}
+.lb.on{display:grid}
+.lb img{max-width:min(94vw,900px);max-height:84vh;border-radius:12px}
+.lb button{position:absolute;top:18px;inset-inline-end:18px;background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+
+footer{border-top:1px solid var(--line);padding-block:22px;text-align:center;font-size:11.5px;color:var(--muted)}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0ms)}
+.reveal.in{opacity:1;transform:none}
+@media (min-width:720px){
+  .reasons{grid-template-columns:1fr 1fr}
+  .photos{grid-template-columns:repeat(3,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<button class="music" id="musicBtn" aria-pressed="false" aria-label="تشغيل الموسيقى">
+  <span class="bars"><i></i><i></i><i></i><i></i></span><span id="musicTxt">موسيقى</span>
+</button>
+
+<main>
+  <section class="hero">
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <span class="chip">🎂 ٢١ سبتمبر</span>
+      <h1>كل سنة وإنتي <span>طيبة يا ملك</span></h1>
+      <p class="sub">يومك النهاردة، وعملتلك صفحة صغيرة عشان يبقى في حاجة تفتكريها بعد ما الكيك يخلص.</p>
+      <div class="cake"><img src="img/cake.jpg" alt="تورتة عيد ميلاد" width="1200" height="1200" fetchpriority="high"></div>
+      <div class="cue" aria-hidden="true"><i></i>انزل لتحت</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card reveal">
+        <span class="kicker">هدية</span>
+        <h2>في حاجة مستنياكي</h2>
+        <p>مش هقدر ألفها في ورق، فحطيتها هنا.</p>
+        <div class="gift-wrap">
+          <div class="gift" id="gift" role="button" tabindex="0" aria-label="افتحي الهدية">
+            <div class="box"></div>
+            <div class="lid"></div>
+            <div class="bow">🎀</div>
+          </div>
+        </div>
+        <p class="gift-hint">دوسي على العلبة</p>
+        <div class="gift-note" id="giftNote">
+          <p>الهدية الحقيقية إني عرفتك. وكل يوم بعد كده ببقى ممتن إنك في حياتي.<br>والباقي هقولهولك في ودنك. 🤍</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card reveal">
+        <span class="kicker">بحب فيكي</span>
+        <h2>٥ حاجات مش بنقولها كتير</h2>
+        <div class="reasons">
+          <div class="reason reveal"><b>١</b><span>طريقتك لما بتضحكي من غير سبب، بتخلي اليوم كله يبقى أحسن.</span></div>
+          <div class="reason reveal" style="--d:70ms"><b>٢</b><span>إنك بتفتكري التفاصيل الصغيرة اللي أنا بنساها.</span></div>
+          <div class="reason reveal" style="--d:140ms"><b>٣</b><span>إنك بتقولي رأيك بصراحة، حتى لو مش عاجبني — وده اللي بيثقّلني فيكي.</span></div>
+          <div class="reason reveal" style="--d:210ms"><b>٤</b><span>صبرك عليا في الأيام اللي مش بكون فيها أحسن نسخة من نفسي.</span></div>
+          <div class="reason reveal" style="--d:280ms"><b>٥</b><span>إنك بتحلمي معايا، ومش بتخافي من الأحلام الكبيرة.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card reveal">
+        <span class="kicker">صور</span>
+        <h2>لحظات</h2>
+        <div class="photos">
+          <figure data-full="img/cake.jpg"><img src="img/cake.jpg" alt="تورتة" loading="lazy" width="1200" height="1200"></figure>
+          <figure data-full="img/balloons.jpg"><img src="img/balloons.jpg" alt="بالونات" loading="lazy" width="1400" height="933"></figure>
+          <figure data-full="img/rose.jpg"><img src="img/rose.jpg" alt="وردة" loading="lazy" width="1400" height="1750"></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="wish reveal">
+        <h2>أمنيتي ليكي السنة دي</h2>
+        <p>إنك تاخدي اللي بتستحقيه من غير ما تطلبي، وإن الدنيا تبقى أسهل عليكي، وإنك تفضلي بتحلمي بنفس الحماس. وأنا هكون جنبك في كل خطوة.</p>
+        <p class="sig">كل سنة وإنتي طيبة 🤍</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">صفحة عيد ميلاد · ٢١ سبتمبر</div></footer>
+<div class="lb" id="lb"><button id="lbClose" aria-hidden="true">×</button><img id="lbImg" alt=""></div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.1,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  /* الهدية */
+  var gift = document.getElementById('gift'), note = document.getElementById('giftNote');
+  function openGift(){ gift.classList.add('open'); setTimeout(function(){ note.classList.add('on'); }, 500); burst(); }
+  gift.addEventListener('click', openGift);
+  gift.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openGift(); } });
+
+  /* لايت بوكس */
+  var lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg');
+  document.querySelectorAll('.photos figure').forEach(function(f){
+    f.addEventListener('click', function(){ lbImg.src=f.dataset.full; lb.classList.add('on'); });
+  });
+  document.getElementById('lbClose').addEventListener('click', function(){ lb.classList.remove('on'); });
+  lb.addEventListener('click', function(e){ if(e.target===lb) lb.classList.remove('on'); });
+
+  /* كونفيتي */
+  var c=document.getElementById('confetti');
+  var ctx=null, parts=[], w=0, h=0, dpr=1, raf=null, started=false;
+  var cols=['#f39ab3','#d9a441','#bfe3d0','#ffe9dc','#d96b8a','#8fc7e8'];
+  function size(){ if(!c) return; var r=c.getBoundingClientRect(); w=r.width; h=r.height; c.width=w*dpr; c.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  function init(){
+    if(started||reduce||!c) return; started=true;
+    ctx=c.getContext('2d'); dpr=Math.min(2,window.devicePixelRatio||1);
+    size(); make(); draw();
+    window.addEventListener('resize', function(){ size(); make(); }, {passive:true});
+    document.addEventListener('visibilitychange', function(){ if(document.hidden&&raf){cancelAnimationFrame(raf);raf=null;} else if(!raf&&started){draw();} });
+  }
+  function make(){
+    parts=[]; for(var i=0;i<Math.min(60,Math.round(w/9));i++) parts.push({
+      x:Math.random()*w, y:Math.random()*-h, w:3+Math.random()*6, h:6+Math.random()*8,
+      vy:.5+Math.random()*1.4, vx:-.4+Math.random()*.8, rot:Math.random()*6.28, vr:-.05+Math.random()*.1,
+      col:cols[(Math.random()*cols.length)|0] });
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(var i=0;i<parts.length;i++){
+      var p=parts[i]; p.y+=p.vy; p.x+=p.vx+Math.sin(p.y*.02)*.3; p.rot+=p.vr;
+      if(p.y>h+20){ p.y=-20; p.x=Math.random()*w; }
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.col;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  function burst(){
+    if(!ctx) init(); if(!ctx) return;
+    for(var i=0;i<40;i++) parts.push({x:w/2,y:h*.5,w:3+Math.random()*5,h:5+Math.random()*7,
+      vy:-2+Math.random()*3,vx:-3+Math.random()*6,rot:Math.random()*6.28,vr:-.1+Math.random()*.2,
+      col:cols[(Math.random()*cols.length)|0]});
+  }
+  init();
+
+  /* موسيقى */
+  var musicBtn=document.getElementById('musicBtn'), musicTxt=document.getElementById('musicTxt');
+  var actx=null, master=null, timer=null, playing=false, idx=0;
+  var notes=[261.63,293.66,329.63,392.00,440.00,523.25];
+  var seq=[0,2,4,5,4,2,1,3];
+  function tone(f,when,dur,g,type){
+    var o=actx.createOscillator(), gn=actx.createGain();
+    o.type=type||'triangle'; o.frequency.value=f;
+    gn.gain.setValueAtTime(0,when); gn.gain.linearRampToValueAtTime(g,when+.05);
+    gn.gain.exponentialRampToValueAtTime(.0001,when+dur);
+    o.connect(gn); gn.connect(master); o.start(when); o.stop(when+dur+.05);
+  }
+  function sched(){
+    if(!actx) return; var t=actx.currentTime+.05;
+    for(var i=0;i<4;i++){
+      var n=notes[seq[(idx+i)%seq.length]];
+      tone(n, t+i*.42, 1.1, .075);
+      if(i===0) tone(n/2, t, 1.9, .045, 'sine');
+    }
+    idx=(idx+4)%seq.length;
+  }
+  function start(){
+    if(!actx){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      actx=new AC(); master=actx.createGain(); master.gain.value=.45; master.connect(actx.destination); }
+    if(actx.state==='suspended') actx.resume();
+    playing=true; musicBtn.classList.add('on'); musicBtn.setAttribute('aria-pressed','true'); musicTxt.textContent='إيقاف';
+    sched(); timer=setInterval(sched,1680);
+  }
+  function stop(){
+    playing=false; musicBtn.classList.remove('on'); musicBtn.setAttribute('aria-pressed','false'); musicTxt.textContent='موسيقى';
+    if(timer){ clearInterval(timer); timer=null; }
+    if(master&&actx){ master.gain.setTargetAtTime(0, actx.currentTime, .25); }
+    setTimeout(function(){ if(!playing&&actx){ master.disconnect(); master=actx.createGain(); master.gain.value=.45; master.connect(actx.destination);} }, 700);
+  }
+  musicBtn.addEventListener('click', function(){ playing?stop():start(); });
+})();
+</script>
+</body>
+</html>
