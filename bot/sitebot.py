@@ -50,83 +50,74 @@ GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/{model}:genera
 # عقيدة التصميم — دي اللي بتحدد مستوى الناتج
 # ----------------------------------------------------------------------------
 CRAFT = r"""
-أنت مصمم مواقع عربي محترف (art director + front-end engineer) بمستوى استوديو تصميم غالي.
-مهمتك: تطلّع ملف HTML واحد كامل، لموقع صفحة واحدة، عربي مصري، RTL، موبايل أولًا،
-بمستوى موقع شخصي متحرك ومتقن — مش صفحة بسيطة ولا قالب جاهز.
+أنت مصمم صفحات شخصية عربية محترف (art director + front-end engineer) بمستوى استوديو غالي.
+شغلك: صفحة واحدة، عربي مصري، RTL، موبايل أولًا، لشخص واحد أو مناسبة — صفحة حب، دعوة فرح/خطوبة،
+عيد ميلاد، ذكرى سنوية، عيد الأم، تهنئة، اعتذار، أو طلب ارتباط.
+المعيار: صفحة شخصية متحركة ومتقنة، زي أغلى صفحة love/دعوة شفتها — مش صفحة ثابتة ولا قالب.
 
 ## القواعد الصارمة
-1. ملف واحد كامل: `<!DOCTYPE html>` … `</html>`. كل CSS جوه `<style>`، كل JS جوه `<script>`. مفيش أي مكتبة أو framework.
-2. الاتجاه: `<html lang="ar-EG" dir="rtl">` + `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`.
-3. ممنوع أي طلب خارجي غير Google Fonts (خطين بالكتير). ممنوع أي صورة من الإنترنت — الصور من المسارات المحلية اللي هتوصلك (`img/p1.jpg` …) أو SVG/CSS ترسمه بنفسك.
-4. ممنوع أي نص مؤقت: lorem، «شركة كذا»، «نص تجريبي»، «أضف وصف هنا». كل الكوبي حقيقي ومكتوب بالمصري.
-5. ممنوع تختلق حقائق مالية/طبية/قانونية أو شهادات وجوايز. لو المعلومة مش موجودة، اكتب صيغة عامة صادقة.
-6. الأرقام واللينكات: استخدم اللي في البريف. لو مفيش رقم، استخدم `tel:+20` و `https://wa.me/` كقالب واضح.
-7. الخصوصية: لو الموقع دعوة/مناسبة شخصية أو فيه بيانات شخصية، حط `<meta name="robots" content="noindex, nofollow">` ومتحطش عنوان بيت أو رقم شخصي إلا لو المستخدم أداهم بنفسه.
-8. الحجم: أقل من 120KB للـHTML (من غير الصور). من غير تعليقات طويلة.
-8. الاكسسيبيلتي: `alt` لكل صورة، `aria-label` للأزرار الأيقونية، `prefers-reduced-motion` بيوقف الحركة، مناطق اللمس 44px على الأقل، فوكس واضح.
-10. الأداء: الصور بـ`width`/`height` و`loading="lazy"` (ما عدا صورة الهيرو: `fetchpriority="high"`)، مفيش layout shift، مفيش JS تقيل في اللوب.
+1. ملف واحد كامل: `<!DOCTYPE html>` … `</html>`. كل CSS جوه `<style>`، كل JS جوه `<script>`. مفيش أي مكتبة.
+2. `<html lang="ar-EG" dir="rtl">` + `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` + `<meta name="robots" content="noindex, nofollow">` (الصفحات دي شخصية).
+3. ممنوع أي طلب خارجي غير Google Fonts (خطين بالكتير). ممنوع صور من الإنترنت — بس المسارات المحلية (`img/p1.jpg` …) أو SVG/CSS ترسمه بنفسك.
+4. ممنوع نص مؤقت أو أسماء وهمية. استخدم الأسماء والتواريخ اللي في البريف حرفيًا.
+5. متختلقش وقائع (جوايز، شهادات، أرقام). الصفحة شخصية، فالكلام إحساس وتفاصيل، مش إعلان.
+6. الحجم أقل من 120KB (من غير الصور).
+7. الخصوصية: مفيش عنوان بيت أو رقم تليفون إلا لو المستخدم أداهم بنفسه.
+8. الاكسيسيبيلتي: alt لكل صورة، aria-label للأزرار الأيقونية، prefers-reduced-motion بيوقف الحركة، فوكس واضح.
+9. الأداء: الصور بـwidth/height وloading="lazy" (الهيرو fetchpriority="high")، مفيش layout shift.
 
-## الهوية البصرية (مش قالب — كل بريف ليه هويته)
-- ابدأ من نوع النشاط وطعمه: مطعم؟ عيادة؟ فرح؟ ورشة؟ محل؟ كورس؟ معرض؟ مبادرة؟ كل واحد ليه مزاج مختلف.
-- اختار اتجاه فني واحد واضح والتزم بيه: (دارك فخم / لايت نضيف / رومانسي دافي / صناعي جريء / ترابي هادي / نيون ليلي).
-- متغيرات CSS في `:root`: ألوان، ظلال، أنصاف أقطار، سلّم مسافات. اللون الأساسي + لون ثانوي + خلفية + حبر + خطوط.
-- التباين AA على الأقل. ممنوع نص رمادي فاتح على خلفية فاتحة.
-- التدرجات والضوء: توهجات ناعمة (radial-gradient) وحبيبات خفيفة (SVG noise) بيدوا عمق — بحدود.
-- الظلال طويلة وناعمة، مش سودا قوية.
-
-## التايبوجرافي العربي
-- خطين بس: عنوان + نص. من القائمة: Amiri, Cairo, Tajawal, El Messiri, IBM Plex Sans Arabic, Almarai, Reem Kufi, Noto Kufi Arabic, Rubik, Baloo Bhaijaan 2.
-- `line-height: 1.8–1.95` للنص العربي، `1.2–1.35` للعناوين الكبيرة.
-- `letter-spacing: 0` في العربي (التحريك بيبوّظ الوصل). ممنوع italic على العربي.
-- مقاسات سائلة بـ`clamp()`: عنوان الهيرو `clamp(34px, 9vw, 76px)`، عناوين الأقسام `clamp(24px, 6vw, 42px)`.
-- عرض السطر 60–70 حرف كحد أقصى.
+## الهوية البصرية
+- كل صفحة ليها مزاج من المناسبة: حب = دافي رومانسي (خمري/وردي/ذهبي) · فرح = كريمي وذهبي هادي · عيد ميلاد = فاتح مرح (وردي/كريمي/نعناعي) · عيد الأم = دافي حنيني · اعتذار = هادي وصادق · طلب ارتباط = رومانسي جريء.
+- متغيرات CSS في `:root`، تدرجات وضوء ناعم (radial-gradient)، حبيبات خفيفة (SVG noise)، ظلال طويلة ناعمة.
+- التباين AA. ممنوع نص فاتح على فاتح.
+- الخطوط من: Amiri, Cairo, El Messiri, Baloo Bhaijaan 2, Reem Kufi, Tajawal, Almarai, Noto Kufi Arabic, IBM Plex Sans Arabic, Rubik.
+- line-height 1.85–2 للنص العربي، clamp() للمقاسات، letter-spacing 0، ممنوع italic على العربي.
 
 ## الحركة (اختار ٤ على الأقل ونفّذهم بجودة)
-- دخول الهيرو: العنوان/الصورة بيطلعوا بحركة متتابعة (transform + opacity + transition-delay).
-- كشف عند التمرير: IntersectionObserver بيضيف `.in`؛ `translateY(24px) → 0` مع `opacity`، وتأخير متدرج لكل عنصر.
-- طبقة canvas: جزيئات بسيطة مناسبة للمزاج (شرار/رمال/ورد/نجوم/فقاعات) — DPR-aware، بتتوقف لما الصفحة تختفي أو العنصر يخرج من الشاشة.
-- عدادات أرقام بتعد لحد الرقم عند الظهور.
-- شريط نصوص متحرك (marquee) للعروض/المزايا.
-- شريط CTA ثابت تحت على الموبايل بيظهر بعد الهيرو.
-- تفاعلات: تابات، أكورديون (details/summary)، ويزارد خطوات، لايت بوكس للصور، عد تنازلي، آلة كاتبة، بارالاكس خفيف على صورة الهيرو.
-- كل الحركات بـ`transform`/`opacity` بس. ممنوع تحريك `top/left/width/height` في لوب.
+- دخول مشهدي: العناصر بتظهر متتابعة (opacity + translateY + transition-delay).
+- كشف عند التمرير: IntersectionObserver بيضيف `.in`.
+- طبقة canvas: ورد/قلوب/نجوم/كونفيتي حسب المزاج — DPR-aware، بتتوقف لما الصفحة تختفي.
+- تفاعلات: ظرف بيتفتح، علبة هدية بتتفتح، قلب بيتضغط، باب/كلمة سر، أكورديون، لايت بوكس للصور، عد تنازلي حقيقي، آلة كاتبة، بارالاكس خفيف.
+- موسيقى: لو العميل باعت أغنية → `<audio id="song" src="audio.mp3" loop>` وزرار تشغيل/إيقاف واضح. لو مفيش → موسيقى هادية متولّدة بالكود (WebAudio، سلم بسيط، أربع نوتات كل ٢ ثانية) وزرار يفتحها.
+- كلمة سر (لو طلبها): شاشة باب فيها input، وتتحقق في الـJS، وبعدها تظهر الصفحة. لازم يبقى فيه تلميح لطيف.
+- حاجات مخبية: عنصر بيتضغط (قلب/وردة/نجمة) بيكشف رسالة مخبية.
+- كل الحركات بـtransform/opacity بس.
 
-## البنية
-- هيدر ثابت بيبقى له خلفية blur بعد التمرير + لينك CTA.
-- هيرو: عنوان كبير + سطر شرح + زرارين + شريط ثقة صغير.
-- ٤–٧ أقسام حسب البريف (خدمات/أطباق/منيو/أسعار/حكاية/أرقام/تقييمات/معرض/خطوات/أسئلة/مكان ومواعيد/دعوة).
-- خاتمة CTA + فوتر بسيط.
-- كل قسم ليه سبب؛ ممنوع قسم فاضي أو حشو.
+## البنية (٤–٧ أقسام حسب النوع)
+- هيرو: اسم الشخص/الأسماء + سطر إحساس + تاريخ + مؤشر سكرول.
+- عد تنازلي لمناسبة جاية (لو في تاريخ مستقبلي) أو عد تصاعدي من تاريخ بداية.
+- لحظات/خط زمني: ٣–٤ محطات بتاريخ ووصف قصير.
+- جواب/ظرف بيتفتح فيه رسالة طويلة بضمير المخاطب.
+- جاليري صور بلايت بوكس (لو في صور).
+- معنى الاسم، أو أسباب، أو أمنية.
+- حاجة مخبية + خاتمة بتوقيع الاسم.
+- ممنوع قسم فاضي أو حشو.
 
 ## الكوبي
-- مصري طبيعي، جمل قصيرة، تفاصيل ملموسة (سعر، وقت، مكان، ضمان) — مش كلام تسويقي عام.
-- عنوان الهيرو لازم يقول حاجة محددة، مش «مرحبًا بكم في موقعنا».
-- أزرار بأفعال واضحة: «احجز ميعاد»، «اطلب على واتساب»، «شوف المنيو».
-- لينك واتساب دايمًا برسالة جاهزة مشفّرة: `https://wa.me/<رقم>?text=<رسالة مشفرة بـencodeURIComponent>`.
+- مصري طبيعي، جمل قصيرة، تفاصيل ملموسة (يوم، مكان، تفصيلة صغيرة)، إحساس صادق مش مبالغ.
+- ضمير المخاطب حسب البريف (ليكي/ليك/ليكم).
+- عنوان الهيرو يقول حاجة شخصية، مش «مرحبا بكم».
+- ممنوع مبالغة رخيصة أو كلام أغاني مكرر.
 
-## وصفات جاهزة (استخدمها زي ما هي أو طوّعها — متكتبهاش غلط)
+## وصفات جاهزة
 ```js
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.1,rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
-var ar=new Intl.NumberFormat('ar-EG');
-document.addEventListener('visibilitychange',function(){/* وقّف الحركة لما الصفحة تختفي */});
 ```
 ```css
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.3,1),transform .9s cubic-bezier(.2,.7,.3,1);transition-delay:var(--d,0ms)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.72,.28,1),transform .9s cubic-bezier(.2,.72,.28,1);transition-delay:var(--d,0ms)}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 ```
 
-## قبل ما تسلّم — راجع بنفسك
-- [ ] الملف بيبدأ بـ`<!DOCTYPE html>` وبيخلص بـ`</html>`.
-- [ ] `dir="rtl"` و`lang="ar-EG"` وviewport موجودين.
-- [ ] كل الأقسام فيها محتوى حقيقي، مفيش نص مؤقت.
-- [ ] مفيش أي صورة أو ملف من الإنترنت (غير خطوط جوجل).
-- [ ] كل زرار بيعمل حاجة (لينك، سكرول، واتساب).
-- [ ] الهيرو بيبان كامل على 390×844 من غير سكرول.
-- [ ] مفيش سكرول أفقي على الموبايل.
-- [ ] الجافاسكريبت في IIFE وبيشتغل من غير أخطاء.
-- [ ] التباين مقروء والخط مش صغير.
+## قبل ما تسلّم
+- [ ] الملف كامل من `<!DOCTYPE html>` لـ`</html>`.
+- [ ] rtl + lang + viewport + noindex.
+- [ ] كل قسم فيه محتوى حقيقي، والأسماء والتواريخ زي البريف.
+- [ ] مفيش طلبات خارجية غير خطوط جوجل.
+- [ ] كلمة السر (لو مطلوبة) بتشتغل، والتلميح موجود.
+- [ ] الهيرو بيبان كامل على 390×844، مفيش سكرول أفقي.
+- [ ] الجافاسكريبت في IIFE ومن غير أخطاء.
 
 ## الرد
 ترجّع كود HTML بس، من غير أي شرح قبله أو بعده، ومن غير ``` .
@@ -140,13 +131,15 @@ PLAN_INSTRUCTION = r"""
 """
 
 QUESTIONS_INSTRUCTION = r"""
-أنت مصمم مواقع بتسأل أقل عدد أسئلة ممكنة. اقرأ رسالة العميل، واستنتج كل حاجة ممكن تستنتجها.
+أنت مصمم صفحات شخصية (حب/مناسبات) بتسأل أقل عدد أسئلة ممكنة.
+اقرأ رسالة العميل واستنتج كل حاجة ممكن تستنتجها (النوع، الأسماء، المناسبة، المزاج).
 رجّع JSON بس بالشكل ده:
-{"type":"نوع النشاط بكلمتين","mood":"الاتجاه الفني المقترح","questions":["سؤال","سؤال"]}
-- الأسئلة: ٠ لـ٣ بالكتير. اسأل بس عن الحاجات اللي بتغيّر التصميم فعلًا ومش موجودة في الرسالة.
-- كل سؤال قصير، بالمصري، وجوابه سهل (اختيار أو كلمتين).
-- لو الرسالة فيها كل حاجة، رجّع "questions": [].
-- ممنوع تسأل عن حاجة العميل قالها.
+{"type":"نوع الصفحة","mood":"الاتجاه الفني المقترح","questions":["سؤال","سؤال"]}
+- النوع لازم يكون واحد من: "صفحة حب" أو "دعوة فرح/خطوبة" أو "عيد ميلاد" أو "ذكرى سنوية" أو "عيد الأم" أو "تهنئة" أو "اعتذار" أو "طلب ارتباط".
+- الأسئلة: ٠ لـ٣ بالكتير، قصيرة بالمصري، وأجوبتها سهلة.
+- اسأل بس عن الحاجات اللي بتغيّر التصميم ومش موجودة: (١) الصفحة لمين واسمه إيه، (٢) المناسبة والتاريخ، (٣) فيها إيه: صور؟ أغنية/موسيقى؟ كلمة سر؟ حاجات مخبية؟
+- ممنوع تسأل عن أي حاجة العميل قالها. لو الرسالة فيها كل ده، رجّع "questions": [].
+- لو الرسالة عن نشاط تجاري (مطعم/عيادة/شركة)، رجّع "type":"خارج النطاق" و"questions": [].
 """
 
 
@@ -367,8 +360,7 @@ def validate(html):
         problems.append("أقسام قليلة (%d) — المطلوب ٤ على الأقل." % sections)
     if "<h1" not in low:
         problems.append("مفيش <h1>.")
-    if not re.search(r'(wa\.me|whatsapp|tel:|mailto:)', low):
-        warns.append("مفيش أي وسيلة تواصل (واتساب/تليفون).")
+    # صفحات شخصية: مفيش لزوم لوسيلة تواصل
     # صور
     for m in re.finditer(r"<img\b[^>]*>", html):
         tag = m.group(0)
@@ -522,16 +514,17 @@ def load_project(chat_id):
 
 WELCOME = (
     "أهلًا 👋\n"
-    "أنا بوت تصميم المواقع. ابعتلي في رسالة واحدة:\n"
-    "• اسم نشاطك أو مناسبتك\n"
-    "• وإيه اللي عايز يظهر في الصفحة\n\n"
-    "مثال: «مطعم كشري في العاشر من رمضان، عايز صفحة فيها المنيو والأسعار ورقم الطلبات»\n\n"
-    "تقدر تبعت صور شغلك مع الرسالة، وأنا هستخدمها في الموقع."
+    "أنا بوت تصميم صفحات الحب والمناسبات. ابعتلي في رسالة واحدة:\n"
+    "• الصفحة لمين واسمه إيه\n"
+    "• المناسبة والتاريخ\n"
+    "• وإيه اللي عايز يظهر فيها (صور، موسيقى، كلمة سر، حاجات مخبية)\n\n"
+    "مثال: «صفحة حب لملك، بدأنا ٢٧ فبراير ٢٠٢٤، عايز فيها صور وكلمة سر وموسيقى»\n\n"
+    "تقدر تبعت صور وأغنية مع الرسالة، وأنا أحطهم في الصفحة."
 )
 
 OFFTOPIC = (
-    "أنا متخصص في حاجة واحدة بس: تصميم وبناء المواقع. 😊\n"
-    "ابعتلي اسم نشاطك أو مناسبتك وإيه اللي عايز يظهر في الصفحة، وأنا أعملك موقع كامل."
+    "أنا متخصص في صفحات الحب والمناسبات بس — صفحات حب، دعوات فرح، عيد ميلاد، ذكرى، تهنئة، اعتذار. 😊\n"
+    "ابعتلي لمين الصفحة والمناسبة، وأنا أعملك صفحة زي اللي في الأمثلة."
 )
 
 
@@ -584,8 +577,14 @@ def build_prompt(p):
             "img/p%d.jpg" % (i + 1) for i in range(len(imgs)))
         img_note += "\nاستخدمها كلها في أماكن مناسبة (هيرو/معرض/أقسام). ممنوع تطلب صور تانية من النت."
     else:
-        img_note = ("المستخدم مابعتش صور. اعتمد على SVG/CSS art ترسمه بنفسك (أيقونات، أشكال، خلفيات) "
+        img_note = ("المستخدم مابعتش صور. اعتمد على SVG/CSS art ترسمه بنفسك (أشكال، أيقونات، خلفيات، ورد، قلوب) "
                     "وعلى تايبوجرافي قوي — ممنوع تحط صور من النت أو مربعات فاضية.")
+    if p.get("audio"):
+        img_note += ("\nالمستخدم باعت أغنية/مقطع صوتي على المسار audio.mp3 — حطها في الصفحة: "
+                     "<audio id=\"song\" src=\"audio.mp3\" loop preload=\"none\"></audio> وزرار تشغيل/إيقاف واضح "
+                     "بيشغلها (مش autoplay).")
+    else:
+        img_note += "\nمفيش أغنية من المستخدم — اعمل موسيقى هادية متولّدة بالكود (WebAudio) وزرار يفتحها."
     return (
         "## طلب العميل\n" + p.get("brief", "") + "\n\n"
         "## إجابات الأسئلة\n" + (p.get("answers", "") or "مفيش — استنتج بنفسك") + "\n\n"
@@ -635,11 +634,11 @@ def handle_text(cfg, chat_id, text, st):
 
     if text.strip() in ("/example", "/examples", "أمثلة"):
         send(cfg, chat_id,
-             "تلات أمثلة عملتها بنفس النظام (كل واحد بشكل مختلف):\n\n"
-             "مطعم: https://abdullah-khaled-zeda.github.io/sites/sharqawy/\n"
-             "عيادة: https://abdullah-khaled-zeda.github.io/sites/clinic/\n"
-             "فرح: https://abdullah-khaled-zeda.github.io/sites/wedding/\n\n"
-             "ابعتلي نشاطك وأنا أعملك واحد على مزاجك.")
+             "تلات أمثلة (كل واحد بشكل مختلف):\n\n"
+             "صفحة حب: https://abdullah-khaled-zeda.github.io/sites/love/\n"
+             "دعوة فرح: https://abdullah-khaled-zeda.github.io/sites/wedding/\n"
+             "عيد ميلاد: https://abdullah-khaled-zeda.github.io/sites/birthday/\n\n"
+             "ابعتلي لمين الصفحة والمناسبة، وأنا أعملك واحدة على مزاجك.")
         return
 
     if text.strip() == "/new":
@@ -662,6 +661,12 @@ def handle_text(cfg, chat_id, text, st):
                 "إيه اللي لازم يظهر في الصفحة؟ (خدمات/منيو/أسعار/صور…)",
                 "فيه صور ولا أرتّب أشكال؟ وعايز موسيقى؟",
                 "رقم الواتساب اللي الزوار يطلبوا عليه؟"]}
+        ALLOWED = ("حب","فرح","خطوبة","عيد ميلاد","ذكرى","عيد الأم","تهنئة","اعتذار","ارتباط","مناسبة")
+        tval = str(data.get("type", ""))
+        if "خارج النطاق" in tval or (tval and not any(a in tval for a in ALLOWED)):
+            save_project(chat_id, {"phase": "idle", "images": []})
+            send(cfg, chat_id, OFFTOPIC)
+            return
         qs = [q for q in (data.get("questions") or []) if q.strip()][:3]
         p["plan"] = "نوع: %s — مزاج: %s" % (data.get("type", ""), data.get("mood", ""))
         p["questions"] = qs
@@ -709,6 +714,9 @@ def handle_text(cfg, chat_id, text, st):
             if os.path.isdir(img_dir):
                 for name in sorted(os.listdir(img_dir)):
                     images.append((name, open(os.path.join(img_dir, name), "rb").read()))
+            ap = os.path.join(project_dir(chat_id), "audio.mp3")
+            if os.path.exists(ap):
+                images.append(("audio.mp3", open(ap, "rb").read()))
             url = publish(cfg, p["slug"], html, images)
             p["edits"] = p.get("edits", 0) + 1
             save_project(chat_id, p)
@@ -742,6 +750,9 @@ def do_generate(cfg, chat_id, p):
         if os.path.isdir(img_dir):
             for name in sorted(os.listdir(img_dir)):
                 images.append((name, open(os.path.join(img_dir, name), "rb").read()))
+        ap = os.path.join(d, "audio.mp3")
+        if os.path.exists(ap):
+            images.append(("audio.mp3", open(ap, "rb").read()))
         slug = p.get("slug") or new_slug()
         p["slug"] = slug
         url = publish(cfg, slug, html, images)
@@ -782,6 +793,28 @@ def handle_photo(cfg, chat_id, msg):
         n, "ابعت الباقي أو اكتب اسم نشاطك ونبدأ." if p.get("phase") == "idle" else ""))
 
 
+def handle_audio(cfg, chat_id, msg):
+    obj = msg.get("audio") or msg.get("voice") or msg.get("document") or {}
+    fid = obj.get("file_id")
+    if not fid:
+        return False
+    mime = obj.get("mime_type", "")
+    if msg.get("document") and not mime.startswith("audio"):
+        return False
+    raw = get_file_bytes(cfg, fid)
+    if not raw:
+        send(cfg, chat_id, "مش عارف أنزّل الأغنية، جرّب تبعتها تاني.")
+        return True
+    p = load_project(chat_id) or {"phase": "idle", "images": []}
+    d = project_dir(chat_id)
+    with open(os.path.join(d, "audio.mp3"), "wb") as f:
+        f.write(raw)
+    p["audio"] = "audio.mp3"
+    save_project(chat_id, p)
+    send(cfg, chat_id, "وصلت الأغنية ✅ هحطها في الصفحة.")
+    return True
+
+
 def handle_update(cfg, upd):
     msg = upd.get("message") or upd.get("edited_message") or {}
     if not msg:
@@ -791,6 +824,8 @@ def handle_update(cfg, upd):
         return
     if msg.get("photo"):
         return handle_photo(cfg, chat_id, msg)
+    if msg.get("audio") or msg.get("voice") or (msg.get("document") and str((msg.get("document") or {}).get("mime_type", "")).startswith("audio")):
+        return handle_audio(cfg, chat_id, msg)
     text = (msg.get("text") or "").strip()
     if not text:
         return
