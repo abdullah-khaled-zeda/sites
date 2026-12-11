@@ -184,6 +184,94 @@ function injectSong(html, src) {
   return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, el + '</body>') : html + el;
 }
 
+function toB64(u8) {
+  let out = '';
+  const CH = 0x8000;
+  for (let i = 0; i < u8.length; i += CH) out += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+  return btoa(out);
+}
+
+function fromB64(b64) {
+  const bin = atob(String(b64));
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+const GATE_SHELL = `
+<div id="mwq-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 30% 20%,#3a1a2a,#1a0d14 70%);font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl">
+  <form id="mwq-form" style="width:100%;max-width:380px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:28px 22px;text-align:center;color:#fff;box-shadow:0 30px 70px rgba(0,0,0,.45)">
+    <div style="font-size:34px;line-height:1">&#128274;</div>
+    <h2 style="margin:14px 0 6px;font-size:21px;font-weight:800">المكان ده ليكي</h2>
+    <p style="margin:0 0 18px;font-size:14px;opacity:.75">اكتبي الكلمة اللي بينا، والباب هيفتح لوحده.</p>
+    <input id="mwq-pass" type="password" autocomplete="off" aria-label="كلمة السر" placeholder="الكلمة هنا" style="width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.28);color:#fff;font-size:16px;text-align:center;outline:none">
+    <button type="submit" style="width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#e57b9a,#c2517a);color:#fff;font-size:16px;font-weight:800;cursor:pointer">افتح</button>
+    <p id="mwq-err" style="margin:12px 0 0;font-size:13px;color:#ffb3c6;min-height:18px"></p>
+  </form>
+</div>
+<script>(function(){
+var P=__PAYLOAD__;
+function b64d(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+var de=document.documentElement;de.style.overflow='hidden';
+var f=document.getElementById('mwq-form'), inp=document.getElementById('mwq-pass'), err=document.getElementById('mwq-err');
+f.addEventListener('submit',async function(e){
+  e.preventDefault();
+  err.textContent='';
+  try{
+    var enc=new TextEncoder();
+    var bk=await crypto.subtle.importKey('raw',enc.encode(inp.value.trim()),'PBKDF2',false,['deriveKey']);
+    var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(P.s),iterations:120000,hash:'SHA-256'},bk,{name:'AES-GCM',length:256},false,['decrypt']);
+    var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(P.i)},k,b64d(P.c));
+    var txt=new TextDecoder().decode(pt);
+    document.getElementById('mwq-gate').remove();
+    de.style.overflow='';
+    document.body.insertAdjacentHTML('afterbegin',txt);
+  }catch(ex){ err.textContent='الكلمة مش دي… جرّبي تاني.'; inp.value=''; inp.focus(); }
+});
+setTimeout(function(){try{inp.focus();}catch(e){}},300);
+})();</script>`;
+
+async function encryptPage(html, password) {
+  const m = html.match(/<body[^>]*>/i);
+  const end = html.search(/<\/body>/i);
+  if (!m || end < 0) return html;
+  const start = m.index + m[0].length;
+  const head = html.slice(0, start);
+  const body = html.slice(start, end);
+  const tail = html.slice(end);
+  const enc = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(String(password)), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+    baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+  );
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(body)));
+  const payload = { s: toB64(salt), i: toB64(iv), c: toB64(ct) };
+  return head + GATE_SHELL.replace('__PAYLOAD__', JSON.stringify(payload)) + tail;
+}
+
+function ensurePhotos(html, n) {
+  if (!n) return html;
+  if (/img\/p1\.(jpg|jpeg|png)/i.test(html)) return html;
+  const figs = Array.from({ length: n }, (_, i) =>
+    `<figure style="margin:0"><img src="img/p${i + 1}.jpg" alt="صورة ${i + 1}" loading="lazy" style="width:100%;border-radius:18px;display:block"></figure>`).join('');
+  const sec = `<section style="padding:32px 16px;max-width:900px;margin:0 auto;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${figs}</section>`;
+  return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, sec + '</body>') : html + sec;
+}
+
+async function waitForLive(url) {
+  for (let i = 0; i < 14; i++) {
+    try {
+      const r = await fetch(url, { method: 'GET', headers: { 'User-Agent': 'mawqe3-studio' } });
+      if (r.ok) return true;
+    } catch (e) {}
+    await new Promise((res) => setTimeout(res, 6000));
+  }
+  return false;
+}
+
 async function publish(request, env) {
   const files0 = [];
   const body = await request.json();
@@ -193,7 +281,7 @@ async function publish(request, env) {
   const limit = await checkLimits(env, request, body);
   if (limit) return json({ error: limit }, 429);
   const id = slug();
-  let finalHtml = injectGate(html, password);
+  let finalHtml = ensurePhotos(html, Array.isArray(body.photos) ? body.photos.length : 0);
   const song = typeof body.song === 'string' && body.song.length > 200 ? body.song : '';
   let songBytes = null;
   if (song) {
@@ -203,6 +291,7 @@ async function publish(request, env) {
     } catch (e) { songBytes = null; }
   }
   if (songBytes) finalHtml = injectSong(finalHtml, 'song.mp3');
+  finalHtml = await encryptPage(finalHtml, password);
   const photos = Array.isArray(body.photos) ? body.photos.slice(0, 4) : [];
   let url = '';
   photos.forEach((p, i) => {
@@ -214,6 +303,7 @@ async function publish(request, env) {
   if (songBytes) await ghPut(env, `${id}/song.mp3`, songBytes, 'song ' + id);
   url = await ghPut(env, `${id}/index.html`, new TextEncoder().encode(finalHtml), 'page ' + id);
   for (const f of files0) await ghPut(env, f.path, f.bytes, f.msg);
+  await waitForLive(url);
   await logEntry(env, {
     ts: new Date().toISOString(),
     url,
@@ -386,7 +476,7 @@ async function generate(request, env) {
   const reviewed = await reviewAndFix(env, html, brief);
 
   const finalHtml = injectGate(reviewed, password);
-  if (body.preview) return json({ html: finalHtml, password, problems: validate(finalHtml) });
+  if (body.preview) return json({ html: await encryptPage(finalHtml, password), password, problems: validate(finalHtml) });
   const id = slug();
   const files = [{ path: `${id}/index.html`, bytes: new TextEncoder().encode(finalHtml), msg: 'page ' + id }];
   photos.forEach((p, i) => {
@@ -464,7 +554,7 @@ const CRAFT = `أنت مصمم صفحات شخصية عربي محترف (art di
 هيرو بالاسم والتاريخ · عد تنازلي · لحظات · جواب/ظرف · جاليري · معنى الاسم أو أسباب · سر مخبي · خاتمة بتوقيع. ٤–٧ أقسام.
 
 ## الكوبي
-مصري طبيعي، جمل قصيرة، تفاصيل ملموسة، إحساس صادق. ممنوع مبالغة رخيصة أو كلام تسويقي. ممنوع أي ذكر لخدمات أو أسعار أو منتجات أو أرقام تواصل.
+مصري طبيعي، جمل قصيرة، تفاصيل ملموسة، إحساس صادق. ممنوع تخترع أسماء أو حكايات مش موجودة في الطلب: لو الاسم مش مذكور، اكتب من غير أسماء أو بصيغة محايدة ("ليكي"، "لك")، ومتضيفش تواريخ أو أماكن من عندك. ممنوع مبالغة رخيصة أو كلام تسويقي. ممنوع أي ذكر لخدمات أو أسعار أو منتجات أو أرقام تواصل.
 
 ## الرد
 كود HTML بس، من غير شرح ومن غير \`\`\`.`;
