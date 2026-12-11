@@ -252,8 +252,7 @@ var P=__PAYLOAD__;
 function b64d(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
 var de=document.documentElement;de.style.overflow='hidden';
 var f=document.getElementById('mwq-form'), inp=document.getElementById('mwq-pass'), err=document.getElementById('mwq-err');
-f.addEventListener('submit',async function(e){
-  e.preventDefault();
+async function unlock(){
   err.textContent='';
   try{
     var enc=new TextEncoder();
@@ -265,7 +264,10 @@ f.addEventListener('submit',async function(e){
     de.style.overflow='';
     document.body.insertAdjacentHTML('afterbegin',txt);
   }catch(ex){ err.textContent='الكلمة مش دي… جرّبي تاني.'; inp.value=''; inp.focus(); }
-});
+}
+f.addEventListener('submit',function(e){e.preventDefault();unlock();});
+var btn=f.querySelector('button');
+if(btn){btn.type='button';btn.addEventListener('click',function(e){e.preventDefault();unlock();});}
 setTimeout(function(){try{inp.focus();}catch(e){}},300);
 })();</script>`;
 
@@ -329,7 +331,7 @@ async function publish(request, env) {
     } catch (e) { songBytes = null; }
   }
   if (songBytes) finalHtml = injectSong(finalHtml, 'song.mp3');
-  finalHtml = await encryptPage(finalHtml, password);
+  if (finalHtml.indexOf('mwq-gate') < 0) finalHtml = await encryptPage(finalHtml, password);
   const photos = Array.isArray(body.photos) ? body.photos.slice(0, 4) : [];
   let url = '';
   photos.forEach((p, i) => {
