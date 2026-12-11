@@ -513,7 +513,7 @@ async function generate(request, env) {
   const html = await writePage(env, brief, password, photos.length, plan);
   const reviewed = await reviewAndFix(env, html, brief);
 
-  const finalHtml = injectGate(reviewed, password);
+  const finalHtml = reviewed;
   if (body.preview) return json({ html: await encryptPage(finalHtml, password), password, problems: validate(finalHtml) });
   const id = slug();
   const files = [{ path: `${id}/index.html`, bytes: new TextEncoder().encode(finalHtml), msg: 'page ' + id }];
@@ -560,7 +560,7 @@ ${JSON.stringify(plan)}
 ${photos}
 
 ## كلمة السر
-«${password}» — الصفحة كلها متقفلة ورا باب بيسأل عليها، والتحقق في الـJS، وتلميح لطيف تحت الحقل.
+متعملش إنت أي باب أو شاشة باسوورد ولا input من نوع password — الباب بيتحط تلقائي بعد التوليد. اكتب الصفحة كأنها مفتوحة.
 
 اكتب الملف كامل دلوقتي.`;
   return stripCode(await gemini(env, prompt, { system: CRAFT, temperature: 0.95, maxTokens: 60000 }));
