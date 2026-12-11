@@ -282,7 +282,7 @@ function b64(bytes) {
 async function generate(request, env) {
   const body = await request.json();
   const brief = String(body.brief || '').trim().slice(0, 1200);
-  if (brief.length < 8) return json({ error: 'اكتب طلبك في سطرين الأول.' }, 400);
+  if (brief.length < 4) return json({ error: 'اكتبلي جملة عن المناسبة الأول 🙂' }, 400);
   if (offTopic(brief)) return json({ error: 'أنا بعمل صفحات حب ومناسبات بس.' }, 400);
 
   const limit = await checkLimits(env, request, body);
