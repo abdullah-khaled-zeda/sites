@@ -52,6 +52,12 @@ button,input,textarea{font-family:inherit}
 
 /* composer */
 .composer{flex:0 0 auto;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#100c15}
+.attach{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip:active{transform:scale(.97)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;color:var(--rose);border:1px solid rgba(242,170,188,.4);background:rgba(242,170,188,.1);border-radius:999px;padding:4px 10px;display:inline-flex;gap:6px;align-items:center}
+.tag b{cursor:pointer;color:var(--muted)}
 .pwrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .pwrow label{font-size:12px;color:var(--muted);white-space:nowrap}
 .pwrow input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px}
@@ -155,6 +161,13 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
     </div>
     <div class="thread" id="thread"></div>
     <div class="composer">
+      <div class="attach">
+        <button class="chip" type="button" id="addPhoto">📷 صورة</button>
+        <button class="chip" type="button" id="addSong">🎵 أغنية</button>
+        <span class="chips" id="chips"></span>
+      </div>
+      <input type="file" id="photoFile" accept="image/*" multiple hidden>
+      <input type="file" id="songFile" accept="audio/*" hidden>
       <div class="pwrow">
         <label for="pw">كلمة السر</label>
         <input id="pw" placeholder="سيبتها فاضية؟ هنحط كلمة مؤقتة" autocomplete="off" spellcheck="false">
@@ -171,7 +184,7 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
 <script>
 (function(){
   var API = '';
-  var state = { html:'', brief:'', password:'', busy:false, published:'' };
+  var state = { html:'', brief:'', password:'', busy:false, published:'', photos:[], song:'' };
   var thread = document.getElementById('thread');
   var say = document.getElementById('say');
   var sendBtn = document.getElementById('send');
@@ -244,7 +257,7 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
       var res;
       if(!state.html){
         state.brief = text;
-        res = await call('/api/generate', { brief:text, password:state.password, preview:true });
+        res = await call('/api/generate', { brief:text, password:state.password, preview:true, photos:state.photos });
         steps.done();
         showPreview(res.html);
         addAi('جاهزة! الصفحة اللي قصادك دي هي اللي هتتنشر. شوفها، وقوللي أي تعديل بكلامك — "شيل القسم ده"، "طلّع الصور فوق"، "خلي الكلام أدفى".');
@@ -272,7 +285,7 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
     if(!state.html || state.busy) return;
     state.busy = true; pubBtn.disabled = true; setState('بنشر…');
     try{
-      var res = await call('/api/publish', { html: state.html, brief: state.brief, password: state.password || pwInput.value.trim() });
+      var res = await call('/api/publish', { html: state.html, brief: state.brief, photos: state.photos, song: state.song, password: state.password || pwInput.value.trim() });
       state.published = res.url;
       document.getElementById('pubUrl').value = res.url;
       document.getElementById('openBtn').href = res.url;
@@ -285,6 +298,61 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
       pubBtn.disabled = false;
     }finally{ state.busy=false; }
   }
+
+  function drawChips(){
+    var box = document.getElementById('chips');
+    box.innerHTML = '';
+    state.photos.forEach(function(src, i){
+      var t = document.createElement('span'); t.className='tag';
+      t.appendChild(document.createTextNode('صورة ' + (i+1)));
+      var x = document.createElement('b'); x.textContent='✕';
+      x.addEventListener('click', function(){ state.photos.splice(i,1); drawChips(); });
+      t.appendChild(x); box.appendChild(t);
+    });
+    if(state.song){
+      var t2 = document.createElement('span'); t2.className='tag';
+      t2.appendChild(document.createTextNode('🎵 الأغنية'));
+      var x2 = document.createElement('b'); x2.textContent='✕';
+      x2.addEventListener('click', function(){ state.song=''; drawChips(); });
+      t2.appendChild(x2); box.appendChild(t2);
+    }
+  }
+
+  function shrink(file, max, cb){
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function(){
+      var r = Math.min(1, max / Math.max(img.width, img.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      cb(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); cb(''); };
+    img.src = url;
+  }
+
+  document.getElementById('addPhoto').addEventListener('click', function(){ document.getElementById('photoFile').click(); });
+  document.getElementById('addSong').addEventListener('click', function(){ document.getElementById('songFile').click(); });
+
+  document.getElementById('photoFile').addEventListener('change', function(e){
+    var files = Array.prototype.slice.call(e.target.files || []).slice(0, 3 - state.photos.length);
+    files.forEach(function(f){
+      shrink(f, 1200, function(data){ if(data && state.photos.length < 3){ state.photos.push(data); drawChips(); } });
+    });
+    e.target.value = '';
+  });
+
+  document.getElementById('songFile').addEventListener('change', function(e){
+    var f = (e.target.files || [])[0];
+    e.target.value = '';
+    if(!f) return;
+    if(f.size > 8000000){ addAi('الأغنية كبيرة — خليها أقل من ٨ ميجا.'); return; }
+    var r = new FileReader();
+    r.onload = function(){ state.song = String(r.result || ''); drawChips(); };
+    r.readAsDataURL(f);
+  });
 
   document.getElementById('peek').addEventListener('click', function(){ document.body.classList.add('previewOpen'); });
   document.getElementById('closeStage').addEventListener('click', function(){ document.body.classList.remove('previewOpen'); });
