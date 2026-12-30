@@ -23,7 +23,7 @@ const CORS = {
   'Access-Control-Max-Age': '86400',
 };
 
-const BUILD = '2026-12-30-fast-review';
+const BUILD = '2026-12-30-guard2';
 
 const ALLOWED_TOPICS = ['حب', 'فرح', 'خطوبة', 'جواز', 'زواج', 'عيد ميلاد', 'ميلاد', 'ذكرى', 'سنوية',
   'عيد الأم', 'أم', 'تهنئة', 'مبروك', 'اعتذار', 'أسف', 'ارتباط', 'مناسبة', 'عيد', 'خطوبة'];
@@ -485,13 +485,14 @@ function fixReveal(html) {
     + `try{for(var i=0;i<CLS.length;i++){el.classList.add(CLS[i]);}}catch(e){}`
     + `try{el.style.opacity='';el.style.transform='';el.style.visibility='';}catch(e){}}`
     + `function hid(el){try{var c=getComputedStyle(el);return parseFloat(c.opacity||'1')<0.06||c.visibility==='hidden';}catch(e){return false;}}`
-    + `var els=[];try{els=[].slice.call(document.querySelectorAll(SEL));}catch(e){return;}`
-    + `if(!els.length)return;`
-    + `if(!('IntersectionObserver' in window)){for(var i=0;i<els.length;i++)open(els[i]);return;}`
-    + `var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){open(es[i].target);io.unobserve(es[i].target);}}},{threshold:0.06,rootMargin:'0px 0px -3% 0px'});`
-    + `for(var i=0;i<els.length;i++)io.observe(els[i]);`
-    + `function sweep(){for(var i=0;i<els.length;i++){var el=els[i];if(el.__mwqShown)continue;var r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight*0.96&&hid(el))open(el);}}`
-    + `setTimeout(sweep,500);setTimeout(sweep,1500);setTimeout(sweep,3000);`
+    + `function all(){try{return [].slice.call(document.querySelectorAll(SEL));}catch(e){return [];}}`
+    + `var io=null;`
+    + `if('IntersectionObserver' in window){io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){open(es[i].target);io.unobserve(es[i].target);}}},{threshold:0.06,rootMargin:'0px 0px -3% 0px'});}`
+    + `function attach(){var els=all();if(!io){for(var i=0;i<els.length;i++)open(els[i]);return;}for(var j=0;j<els.length;j++){var el=els[j];if(!el.__mwqSeen){el.__mwqSeen=1;try{io.observe(el);}catch(e){}}}}`
+    + `function sweep(){var els=all();for(var i=0;i<els.length;i++){var el=els[i];if(el.__mwqShown)continue;var r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight*0.96&&hid(el))open(el);}}`
+    + `function tick(){attach();sweep();}`
+    + `tick();setTimeout(tick,250);setTimeout(tick,900);setTimeout(tick,2200);setTimeout(tick,4500);`
+    + `try{new MutationObserver(function(){tick();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}`
     + `window.addEventListener('scroll',sweep,{passive:true});window.addEventListener('resize',sweep,{passive:true});`
     + `})();<\/script>`;
   return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, s + '</body>') : html + s;
