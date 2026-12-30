@@ -23,7 +23,7 @@ const CORS = {
   'Access-Control-Max-Age': '86400',
 };
 
-const BUILD = '2026-12-30-reveal-guard';
+const BUILD = '2026-12-30-fast-review';
 
 const ALLOWED_TOPICS = ['حب', 'فرح', 'خطوبة', 'جواز', 'زواج', 'عيد ميلاد', 'ميلاد', 'ذكرى', 'سنوية',
   'عيد الأم', 'أم', 'تهنئة', 'مبروك', 'اعتذار', 'أسف', 'ارتباط', 'مناسبة', 'عيد', 'خطوبة'];
@@ -506,6 +506,86 @@ function finishPage(html) {
   return fixReveal(stripFakePasswords(html));
 }
 
+
+/* ---------------- مراجعة سريعة: تعديلات مش إعادة كتابة ---------------- */
+// إعادة كتابة الصفحة كلها في المراجعة كانت بتضاعف وقت التوليد.
+// هنا الموديل بيرجّع قائمة تعديلات صغيرة بنطبقها بنفسنا، وبنرجع لإعادة الكتابة بس لو التعديلات فشلت.
+
+function applyEdits(html, edits) {
+  let out = String(html);
+  let applied = 0;
+  const used = [];
+  for (const e of edits) {
+    const f = String((e && e.find) || '');
+    const r = String((e && e.replace) != null ? e.replace : '');
+    if (f.length < 8 || f.length > 4000) continue;
+    const i = out.indexOf(f);
+    if (i < 0) continue;
+    if (out.indexOf(f, i + 1) > -1) continue; // مش فريد — نتجاهله
+    out = out.slice(0, i) + r + out.slice(i + f.length);
+    applied++;
+    used.push(f.slice(0, 40));
+  }
+  return { html: out, applied, used };
+}
+
+async function reviewFast(env, html, brief) {
+  const problems = validate(html);
+  const prompt = `دي صفحة ويب اتولدت لطلب العميل: «${brief}».
+
+راجعها كأنك مصمم كبير بيستلم شغل من فريق، وصلّح اللي ضعيف:
+- الموبايل ٣٩٠px: مسافات، مقاسات خط، سكرول أفقي، عناصر مقطوعة.
+- التباين والقراءة: نص رمادي فاتح على خلفية داكنة أو العكس.
+- الحركة: لطيفة ومحترمة، مش كتير ومش عشوائية.
+- الكوبي: مصري طبيعي من غير حشو. مراجعة لغة إجبارية: صحّح الإملاء والهمزات والتاء المربوطة، وتطابق الفاعل والفعل والصفة والموصوف، وأي جملة شكلها مترجمة أو مكتوبة بآلة.
+- أول شاشة: عنوان كبير + جملة تشرح الحكاية + عنصر واحد على الأقل.
+${problems.length ? '- المشاكل التقنية دي لازم تتصلح: ' + problems.join(' | ') : ''}
+
+مهم جدًا: متعيدش كتابة الصفحة. رجّع تعديلات بس، JSON بالشكل ده:
+{"edits":[{"find":"مقطع حرفي موجود في الملف","replace":"النص الجديد"}],"notes":"ملخص في سطر"}
+قواعد:
+- كل find لازم يكون موجود حرفيًا مرة واحدة بس في الملف، ومش أقل من ١٠ حروف.
+- كل تعديل صغير ومحدد (جملة، سطر CSS، قيمة)، مفيش تعديل بيمسح نص كبير.
+- متغيّرش التصميم ولا المحتوى الشخصي، صلّح بس.
+- لو الصفحة كويسة رجّع {"edits":[]}.
+
+الصفحة:
+${html.slice(0, 60000)}`;
+
+  let edits = [];
+  let raw = '';
+  try {
+    raw = await gemini(env, prompt, { system: CRAFT, jsonMode: true, temperature: 0.35, maxTokens: 5000 });
+    let parsed = null;
+    try { parsed = JSON.parse(raw); } catch (e) {
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (m) { try { parsed = JSON.parse(m[0]); } catch (e2) { parsed = null; } }
+    }
+    edits = parsed && Array.isArray(parsed.edits) ? parsed.edits.slice(0, 40) : [];
+  } catch (e) {
+    edits = [];
+  }
+
+  if (edits.length) {
+    const res = applyEdits(html, edits);
+    const after = validate(res.html);
+    if (res.applied > 0 && res.html.length > html.length * 0.85 && after.length <= problems.length) {
+      return { html: res.html, mode: 'edits:' + res.applied };
+    }
+  }
+
+  // الموديل رد بصفحة كاملة بدل تعديلات؟ نستخدمها لو سليمة.
+  const alt = stripCode(raw);
+  if (alt.length > 3000 && /<\/html>/i.test(alt) && validate(alt).length <= problems.length) {
+    return { html: alt, mode: 'rewrite' };
+  }
+
+  if (!edits.length) return { html, mode: 'clean' };
+
+  const fixed = await reviewAndFix(env, html, brief);
+  return { html: fixed, mode: 'full-fallback' };
+}
+
 /* ---------------- النشر ---------------- */
 function slug() {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -559,12 +639,18 @@ async function generate(request, env) {
   const password = String(body.password || '').trim().slice(0, 40) || 'بحبك';
   const photos = Array.isArray(body.photos) ? body.photos.slice(0, 4) : [];
 
+  const t0 = Date.now();
   const plan = await makePlan(env, brief, password, photos.length);
+  const t1 = Date.now();
   const html = await writePage(env, brief, password, photos.length, plan);
-  const reviewed = await reviewAndFix(env, html, brief);
+  const t2 = Date.now();
+  const rev = await reviewFast(env, html, brief);
+  const t3 = Date.now();
+  const timings = { plan: t1 - t0, write: t2 - t1, review: t3 - t2, total: t3 - t0, reviewMode: rev.mode };
+  try { console.log('mawqe3-timings ' + JSON.stringify(timings)); } catch (e) {}
 
-  const finalHtml = finishPage(reviewed);
-  if (body.preview) return json({ html: await encryptPage(finalHtml, password), password, problems: validate(finalHtml) });
+  const finalHtml = finishPage(rev.html);
+  if (body.preview) return json({ html: await encryptPage(finalHtml, password), password, problems: validate(finalHtml), timings });
   const id = slug();
   const files = [{ path: `${id}/index.html`, bytes: new TextEncoder().encode(finalHtml), msg: 'page ' + id }];
   photos.forEach((p, i) => {
@@ -576,7 +662,7 @@ async function generate(request, env) {
 
   let url = '';
   for (const f of files) url = await ghPut(env, f.path, f.bytes, f.msg);
-  return json({ url, password, reviewed: validate(finalHtml).length === 0 });
+  return json({ url, password, reviewed: validate(finalHtml).length === 0, timings });
 }
 
 async function makePlan(env, brief, password, photoCount) {
