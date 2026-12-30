@@ -56,6 +56,12 @@ button,input,textarea{font-family:inherit}
 .step.done .dot{background:#79c98b}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,170,188,.45)}70%{box-shadow:0 0 0 9px rgba(242,170,188,0)}100%{box-shadow:0 0 0 0 rgba(242,170,188,0)}}
 
+/* progress */
+.prog{margin-top:9px;height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog i{display:block;height:100%;width:2%;border-radius:99px;background:linear-gradient(90deg,var(--rose2),var(--rose));transition:width .45s linear}
+.prog.off{display:none}
+.progtxt{font-size:11.5px;color:var(--muted);margin-top:6px}
+
 /* composer */
 .composer{flex:0 0 auto;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#100c15}
 .attach{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
@@ -272,15 +278,36 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
   function addSteps(){
     var box = el('steps');
     STEPS.forEach(function(s){ var r=el('step'); r.appendChild(el('dot')); r.appendChild(document.createTextNode(s)); box.appendChild(r); });
-    var wrap = el('msg ai'); wrap.appendChild(box); thread.appendChild(wrap); scrollDown();
+    var wrap = el('msg ai'); wrap.appendChild(box);
+    var bar = document.createElement('div'); bar.className='prog'; bar.appendChild(document.createElement('i'));
+    var txt = document.createElement('div'); txt.className='progtxt';
+    wrap.appendChild(bar); wrap.appendChild(txt);
+    thread.appendChild(wrap); scrollDown();
     return {
       step: function(i, stateName){
         var rows = box.querySelectorAll('.step');
         rows.forEach(function(r,idx){ r.className = 'step' + (idx<i?' done':'') + (idx===i && stateName==='run'?' run':''); });
       },
-      done: function(){ box.querySelectorAll('.step').forEach(function(r){ r.className='step done'; }); },
-      fail: function(msg){ box.querySelectorAll('.step').forEach(function(r){ if(r.className.indexOf('done')<0) r.className='step'; }); }
+      done: function(){ box.querySelectorAll('.step').forEach(function(r){ r.className='step done'; }); bar.className='prog off'; txt.textContent=''; },
+      fail: function(msg){ box.querySelectorAll('.step').forEach(function(r){ if(r.className.indexOf('done')<0) r.className='step'; }); bar.className='prog off'; txt.textContent=''; },
+      progress: function(frac, text){
+        bar.firstChild.style.width = Math.max(2, Math.min(97, Math.round(frac*100))) + '%';
+        if(text) txt.textContent = text;
+      }
     };
+  }
+
+  function mmss(ms){ var t=Math.max(0,Math.round(ms/1000)); var m=Math.floor(t/60); var s=t%60; return m+':'+(s<10?'0':'')+s; }
+  function getEst(){
+    try{ var v=parseInt(localStorage.getItem('mwq.est')||'0',10); if(v>60000 && v<900000) return v; }catch(e){}
+    return 240000;
+  }
+  function saveEst(ms){
+    try{
+      if(!(ms>30000 && ms<900000)) return;
+      var old=parseInt(localStorage.getItem('mwq.est')||'0',10)||ms;
+      localStorage.setItem('mwq.est', String(Math.round(old*0.4 + ms*0.6)));
+    }catch(e){}
   }
 
   function ticker(steps, totalMs){
@@ -292,6 +319,54 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
       if(target>i){ i=target; steps.step(i,'run'); }
     }, 600);
     return function(){ clearInterval(iv); };
+  }
+
+  var lastPaint = 0, partial = '';
+  function paintPartial(html){
+    partial = html;
+    var now = Date.now();
+    if(now - lastPaint < 700) return;
+    lastPaint = now;
+    frame.style.display='block';
+    empty.style.display='none';
+    try{ frame.srcdoc = partial; }catch(e){}
+  }
+
+  async function generateStreamed(text, steps, est, t0){
+    var res = await fetch(API + '/api/generate/stream', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ brief:text, password:state.password, photos:state.photos })
+    });
+    if(!res.ok || !res.body){
+      var j = null; try{ j = await res.json(); }catch(e){}
+      throw new Error((j && j.error) || ('خطأ ' + res.status));
+    }
+    var reader = res.body.getReader();
+    var dec = new TextDecoder();
+    var buf = '', html = '', got = false;
+    for(;;){
+      var r = await reader.read();
+      if(r.done) break;
+      buf += dec.decode(r.value, {stream:true});
+      var i;
+      while((i = buf.indexOf('\n\n')) > -1){
+        var raw = buf.slice(0, i); buf = buf.slice(i + 2);
+        var line = raw.trim();
+        if(line.indexOf('data:') !== 0) continue;
+        var msg = null;
+        try{ msg = JSON.parse(line.slice(5).trim()); }catch(e){ continue; }
+        if(msg.t === 'delta'){ got = true; html += msg.v; paintPartial(html); }
+        else if(msg.t === 'phase'){
+          if(msg.v === 'write') steps.step(2, 'run');
+          else if(msg.v === 'review') steps.step(3, 'run');
+        }
+        else if(msg.t === 'done'){ return msg; }
+        else if(msg.t === 'error'){ var e2 = new Error(msg.v || 'حصلت مشكلة'); e2.hard = true; throw e2; }
+      }
+    }
+    var e3 = new Error('الاتصال اتقطع قبل ما الصفحة تخلص');
+    e3.got = got;
+    throw e3;
   }
 
   function showPreview(html, noSave){
@@ -319,15 +394,29 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
     state.busy = true; sendBtn.disabled = true; pubBtn.disabled = true;
     state.password = pwInput.value.trim();
     var steps = addSteps();
+    var est = getEst();
+    var t0 = Date.now();
     var stop = ticker(steps, state.html ? 26000 : 62000);
+    var clock = setInterval(function(){
+      var el = Date.now() - t0;
+      steps.progress(el / est, mmss(el) + ' من حوالي ' + mmss(est));
+    }, 500);
+    steps.progress(0, 'حوالي ' + mmss(est));
     setState(state.html ? 'بعدّل…' : 'بصمّم…');
     try{
       var res;
       if(!state.html){
         state.brief = text;
-        res = await call('/api/generate', { brief:text, password:state.password, preview:true, photos:state.photos });
+        try{
+          res = await generateStreamed(text, steps, est, t0);
+        }catch(err){
+          if(err && (err.hard || err.got)) throw err;
+          res = await call('/api/generate', { brief:text, password:state.password, preview:true, photos:state.photos });
+        }
+        clearInterval(clock);
         steps.done();
         showPreview(res.html);
+        if(res.timings && res.timings.total) saveEst(res.timings.total);
         addAi('جاهزة! الصفحة اللي قصادك دي هي اللي هتتنشر. شوفها، وقوللي أي تعديل بكلامك — "شيل القسم ده"، "طلّع الصور فوق"، "خلي الكلام أدفى".');
         if(res.password && !pwInput.value.trim()) pwInput.value = res.password;
       } else {
@@ -338,11 +427,11 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
       }
       setState('جاهز');
     }catch(err){
-      stop(); steps.fail();
+      stop(); clearInterval(clock); steps.fail();
       addAi('حصلت مشكلة: ' + err.message);
       setState('وقف');
     }finally{
-      stop();
+      stop(); clearInterval(clock);
       state.busy=false; sendBtn.disabled=false;
       pubBtn.disabled = !state.html;
       scrollDown();
