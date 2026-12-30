@@ -27,7 +27,7 @@ button,input,textarea{font-family:inherit}
 
 /* shell */
 .app{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);height:100dvh}
-.side{display:flex;flex-direction:column;min-width:0;background:linear-gradient(180deg,#171220,#100c15);border-inline-start:1px solid var(--line);order:2}
+.side{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:linear-gradient(180deg,#171220,#100c15);border-inline-start:1px solid var(--line);order:2}
 .stage{min-width:0;position:relative;background:radial-gradient(circle at 30% 0%,#241a2c,#0d0a10 70%);order:1;display:flex;flex-direction:column}
 
 /* header */
@@ -39,7 +39,7 @@ button,input,textarea{font-family:inherit}
 .pill.on{color:#1a0e14;background:var(--rose);border-color:transparent;font-weight:800}
 
 /* chat */
-.thread{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.thread{flex:1;min-height:0;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;overscroll-behavior:contain}
 .msg{max-width:92%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.75;white-space:pre-wrap;word-wrap:break-word;animation:pop .35s var(--ease) both}
 .me{align-self:flex-start;background:linear-gradient(135deg,var(--rose2),#a53f66);color:#fff;border-end-start-radius:6px}
 .ai{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:6px}
@@ -76,27 +76,31 @@ textarea#say:focus{outline:none;border-color:rgba(242,170,188,.55)}
 .hintline{font-size:11.5px;color:#8b7b89;margin:7px 2px 0}
 
 /* stage */
-.stagebar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(13,10,16,.7);backdrop-filter:blur(8px)}
+.stagebar{flex:0 0 auto;position:relative;z-index:40;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(13,10,16,.7);backdrop-filter:blur(8px)}
 .stagebar .t{font-size:13px;color:var(--muted)}
 .stagebar .sp{flex:1}
 .btn{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;cursor:pointer;transition:.25s var(--ease)}
 .btn:hover{border-color:rgba(242,170,188,.5)}
 .btn.primary{background:linear-gradient(135deg,var(--rose),#d9708f);color:#1a0e14;border-color:transparent}
 .btn:disabled{opacity:.45;cursor:default}
-.frameWrap{flex:1;min-height:0;display:grid;place-items:center;padding:16px}
+.frameWrap{flex:1;min-height:0;position:relative;z-index:1;display:grid;place-items:center;padding:16px}
 .frameWrap.phone{grid-template-columns:auto}
 iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.55)}
 .frameWrap.phone iframe#preview{width:390px;max-width:100%;height:min(844px,100%);border-radius:26px;border:9px solid #241c2b}
-.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}
+.empty{position:absolute;inset:0;z-index:0;pointer-events:none;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}
 .empty .big{font-size:44px;margin-bottom:8px}
 .empty h2{font-size:20px;color:var(--ink);margin:0 0 6px}
 .empty p{font-size:14px;margin:0;max-width:340px}
 
 /* publish card */
-.pub{position:absolute;inset-inline:16px;bottom:16px;background:rgba(20,14,24,.96);border:1px solid rgba(242,170,188,.35);border-radius:18px;padding:14px 16px;display:none;gap:10px;flex-wrap:wrap;align-items:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.pub{position:absolute;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:80;background:rgba(20,14,24,.97);border:1px solid rgba(242,170,188,.4);border-radius:18px;padding:14px 16px;display:none;flex-direction:column;gap:9px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .pub.show{display:flex;animation:pop .4s var(--ease) both}
-.pub .lbl{font-size:12.5px;color:var(--muted);width:100%}
-.pub input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font-size:13px;direction:ltr}
+.pub .lbl{font-size:12.5px;color:var(--rose);font-weight:700}
+.pub input{width:100%;min-width:0;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 12px;font-size:13px;direction:ltr;text-align:left}
+.pubrow{display:flex;gap:8px}
+.pubrow .btn{flex:1;text-align:center;min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+.linkmsg{display:block;word-break:break-all;color:var(--rose);font-size:13.5px;margin-top:6px;text-decoration:underline}
+.copymsg{margin-top:6px;border:1px solid rgba(242,170,188,.4);background:rgba(242,170,188,.12);color:var(--rose);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
 
 
 .peek{display:none;align-items:center;gap:6px;border:1px solid rgba(242,170,188,.45);background:rgba(242,170,188,.12);color:var(--rose);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer}
@@ -150,11 +154,14 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
       </div>
       <iframe id="preview" title="معاينة الصفحة" sandbox="allow-scripts allow-same-origin allow-popups" style="display:none"></iframe>
     </div>
-    <div class="pub" id="pub">
-      <span class="lbl">الصفحة اتنشرت — ده اللينك:</span>
-      <input id="pubUrl" readonly>
-      <button class="btn" id="copyBtn" type="button">انسخ</button>
-      <a class="btn primary" id="openBtn" target="_blank" rel="noopener">افتح</a>
+    <div class="pub" id="pub" role="status" aria-live="polite">
+      <span class="lbl">الصفحة اتنشرت — ده اللينك الكامل:</span>
+      <input id="pubUrl" readonly dir="ltr" aria-label="لينك الصفحة">
+      <div class="pubrow">
+        <button class="btn" id="copyBtn" type="button">انسخ اللينك</button>
+        <a class="btn primary" id="openBtn" target="_blank" rel="noopener">افتح</a>
+        <button class="btn" id="hidePub" type="button">اقفل</button>
+      </div>
     </div>
   </section>
 
@@ -190,6 +197,7 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
 <script>
 (function(){
   var API = '';
+  var KEY = 'mwq.studio.v2';
   var state = { html:'', brief:'', password:'', busy:false, published:'', photos:[], song:'' };
   var thread = document.getElementById('thread');
   var say = document.getElementById('say');
@@ -199,13 +207,66 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
   var empty = document.getElementById('empty');
   var pill = document.getElementById('statePill');
   var pwInput = document.getElementById('pw');
+  var pubBox = document.getElementById('pub');
+  var photoFile = document.getElementById('photoFile');
+  var songFile = document.getElementById('songFile');
 
   function el(cls, txt){ var d=document.createElement('div'); d.className=cls; if(txt) d.textContent=txt; return d; }
   function scrollDown(){ thread.scrollTop = thread.scrollHeight; }
-  function addMe(t){ var m=el('msg me', t); thread.appendChild(m); scrollDown(); }
-  function addAi(t){ var m=el('msg ai'); var w=el('span who','موقعك'); m.appendChild(w); m.appendChild(document.createTextNode(t)); thread.appendChild(m); scrollDown(); return m; }
+  function addMe(t){ var m=el('msg me', t); thread.appendChild(m); scrollDown(); save(); }
+  function addAi(t){ var m=el('msg ai'); var w=el('span who','موقعك'); m.appendChild(w); m.appendChild(document.createTextNode(t)); thread.appendChild(m); scrollDown(); save(); return m; }
   function addSys(t){ var m=el('sys', t); thread.appendChild(m); scrollDown(); return m; }
   function setState(t){ pill.textContent = t; }
+
+  /* ---------- حفظ واسترجاع ---------- */
+  function save(){
+    var payload = {
+      t: thread.innerHTML, html: state.html, brief: state.brief, password: state.password,
+      published: state.published, photos: state.photos,
+      song: (state.song && state.song.length < 1200000) ? state.song : '',
+      hadSong: !!state.song
+    };
+    try { localStorage.setItem(KEY, JSON.stringify(payload)); }
+    catch(e){
+      payload.photos = []; payload.song = '';
+      try { localStorage.setItem(KEY, JSON.stringify(payload)); } catch(e2){}
+    }
+  }
+
+  function copyUrl(url, btn){
+    function done(){ if(btn) btn.textContent='اتنسخ ✓'; }
+    function legacy(){
+      try{
+        var ta=document.createElement('textarea'); ta.value=url; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }catch(e){}
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done, function(){ legacy(); done(); });
+    } else { legacy(); done(); }
+  }
+
+  function showPub(url, announce){
+    state.published = url;
+    document.getElementById('pubUrl').value = url;
+    document.getElementById('openBtn').href = url;
+    pubBox.classList.add('show');
+    setState('اتنشرت');
+    save();
+    if(!announce) return;
+    var m = el('msg ai');
+    m.appendChild(el('span who','موقعك'));
+    m.appendChild(document.createTextNode('اتنشرت 🎉 اللينك ثابت ويفضل شغال. ده اللينك الكامل:'));
+    var a = document.createElement('a');
+    a.className='linkmsg'; a.href=url; a.target='_blank'; a.rel='noopener'; a.textContent=url;
+    m.appendChild(a);
+    var cb = document.createElement('button');
+    cb.className='copymsg'; cb.type='button'; cb.textContent='انسخ اللينك';
+    cb.addEventListener('click', function(){ copyUrl(url, cb); });
+    m.appendChild(cb);
+    thread.appendChild(m);
+    scrollDown();
+  }
 
   var STEPS = ['بقرا طلبك…','بفكر في الشكل والألوان…','بكتب الصفحة…','براجعها وبصلّح…','بجهّز المعاينة…'];
   function addSteps(){
@@ -233,12 +294,13 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
     return function(){ clearInterval(iv); };
   }
 
-  function showPreview(html){
+  function showPreview(html, noSave){
     state.html = html;
     frame.style.display='block';
     empty.style.display='none';
     frame.srcdoc = html;
     pubBtn.disabled = false;
+    if(!noSave) save();
   }
 
   async function call(path, body){
@@ -284,6 +346,7 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
       state.busy=false; sendBtn.disabled=false;
       pubBtn.disabled = !state.html;
       scrollDown();
+      save();
     }
   }
 
@@ -292,12 +355,8 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
     state.busy = true; pubBtn.disabled = true; setState('بنشر…');
     try{
       var res = await call('/api/publish', { html: state.html, brief: state.brief, photos: state.photos, song: state.song, password: state.password || pwInput.value.trim() });
-      state.published = res.url;
-      document.getElementById('pubUrl').value = res.url;
-      document.getElementById('openBtn').href = res.url;
-      document.getElementById('pub').classList.add('show');
-      addAi('اتنشرت 🎉 اللينك ثابت ويفضل شغال. لو عايز تعدّل بعدين، قوللي وأنا أعدّل وأعيد النشر.');
-      setState('اتنشرت');
+      showPub(res.url, true);
+      if(window.innerWidth <= 900) document.body.classList.add('previewOpen');
     }catch(err){
       addAi('النشر ماحصلش: ' + err.message);
       setState('وقف');
@@ -312,16 +371,27 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
       var t = document.createElement('span'); t.className='tag';
       t.appendChild(document.createTextNode('صورة ' + (i+1)));
       var x = document.createElement('b'); x.textContent='✕';
-      x.addEventListener('click', function(){ state.photos.splice(i,1); drawChips(); });
+      x.addEventListener('click', function(){ state.photos.splice(i,1); drawChips(); save(); });
       t.appendChild(x); box.appendChild(t);
     });
     if(state.song){
       var t2 = document.createElement('span'); t2.className='tag';
       t2.appendChild(document.createTextNode('🎵 الأغنية'));
       var x2 = document.createElement('b'); x2.textContent='✕';
-      x2.addEventListener('click', function(){ state.song=''; drawChips(); });
+      x2.addEventListener('click', function(){ state.song=''; drawChips(); save(); });
       t2.appendChild(x2); box.appendChild(t2);
     }
+  }
+
+  function isImage(f){
+    var t = (f.type||'').toLowerCase();
+    if(t) return t.indexOf('image/') === 0;
+    return /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i.test(f.name||'');
+  }
+  function isAudio(f){
+    var t = (f.type||'').toLowerCase();
+    if(t) return t.indexOf('audio/') === 0;
+    return /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/i.test(f.name||'');
   }
 
   function shrink(file, max, cb){
@@ -339,29 +409,43 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
     img.src = url;
   }
 
-  document.getElementById('addPhoto').addEventListener('click', function(){ document.getElementById('photoFile').click(); });
-  document.getElementById('addSong').addEventListener('click', function(){ document.getElementById('songFile').click(); });
+  document.getElementById('addPhoto').addEventListener('click', function(){ photoFile.click(); });
+  document.getElementById('addSong').addEventListener('click', function(){ songFile.click(); });
 
-  document.getElementById('photoFile').addEventListener('change', function(e){
-    var files = Array.prototype.slice.call(e.target.files || []).slice(0, 3 - state.photos.length);
-    files.forEach(function(f){
-      shrink(f, 1200, function(data){ if(data && state.photos.length < 3){ state.photos.push(data); drawChips(); } });
-    });
+  photoFile.addEventListener('change', function(e){
+    var files = Array.prototype.slice.call(e.target.files || []);
     e.target.value = '';
+    if(!files.length) return;
+    var room = 3 - state.photos.length;
+    if(room <= 0){ addAi('عندك ٣ صور خلاص — امسح واحدة لو عايز تغيّرها.'); return; }
+    var good = [], bad = [];
+    files.forEach(function(f){ (isImage(f) ? good : bad).push(f); });
+    if(bad.length) addAi('الملف ده مش صورة: ' + bad.map(function(f){ return f.name || 'ملف'; }).join('، ') + ' — الصور بس (jpg / png / webp).');
+    if(good.length > room) addAi('هياخد أول ' + room + ' صور بس — الأقصى ٣.');
+    good.slice(0, room).forEach(function(f){
+      if(f.size > 12*1024*1024){ addAi('الصورة «' + (f.name||'') + '» كبيرة قوي — خليها أقل من ١٢ ميجا.'); return; }
+      shrink(f, 1200, function(data){
+        if(!data){ addAi('مقدرتش أقرا الصورة «' + (f.name||'') + '» — جرّب صورة تانية.'); return; }
+        if(state.photos.length < 3){ state.photos.push(data); drawChips(); save(); }
+      });
+    });
   });
 
-  document.getElementById('songFile').addEventListener('change', function(e){
+  songFile.addEventListener('change', function(e){
     var f = (e.target.files || [])[0];
     e.target.value = '';
     if(!f) return;
+    if(!isAudio(f)){ addAi('الملف «' + (f.name||'') + '» مش أغنية — لازم ملف صوت (mp3 / m4a / wav).'); return; }
     if(f.size > 8000000){ addAi('الأغنية كبيرة — خليها أقل من ٨ ميجا.'); return; }
     var r = new FileReader();
-    r.onload = function(){ state.song = String(r.result || ''); drawChips(); };
+    r.onload = function(){ state.song = String(r.result || ''); drawChips(); save(); addAi('الأغنية اتظبطت: ' + (f.name||'')); };
+    r.onerror = function(){ addAi('مقدرتش أقرا ملف الأغنية — جرّب تاني.'); };
     r.readAsDataURL(f);
   });
 
   document.getElementById('peek').addEventListener('click', function(){ document.body.classList.add('previewOpen'); });
   document.getElementById('closeStage').addEventListener('click', function(){ document.body.classList.remove('previewOpen'); });
+  document.getElementById('hidePub').addEventListener('click', function(){ pubBox.classList.remove('show'); });
 
   sendBtn.addEventListener('click', send);
   say.addEventListener('keydown', function(e){
@@ -372,10 +456,10 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
   });
   pubBtn.addEventListener('click', publish);
   document.getElementById('copyBtn').addEventListener('click', function(){
-    var i=document.getElementById('pubUrl'); i.select();
-    try{ document.execCommand('copy'); }catch(e){}
-    if(navigator.clipboard) navigator.clipboard.writeText(i.value).catch(function(){});
-    this.textContent='اتنسخ ✓';
+    var v = document.getElementById('pubUrl').value;
+    copyUrl(v, this);
+    if(!v) return;
+    var i = document.getElementById('pubUrl'); i.select();
   });
   document.getElementById('sizeBtn').addEventListener('click', function(){
     var w=document.getElementById('frameWrap');
@@ -383,8 +467,33 @@ iframe#preview{width:100%;height:100%;border:0;border-radius:16px;background:#ff
     this.textContent = w.classList.contains('phone') ? '🖥️ شاشة كبيرة' : '📱 موبايل';
   });
 
-  addAi('أهلًا 👋 اكتب لمين الصفحة وإيه المناسبة — جملة واحدة عادية زي ما بتحكي لحد. أنا هصمم صفحة كاملة، وبعدها تعدّل معايا بكلامك.');
-  addSys('مفيش تسجيل ولا دفع. الصفحة بتتنشر بكلمتك إنت.');
+  function restore(){
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch(e){ return false; }
+    if(!raw) return false;
+    var s = null;
+    try { s = JSON.parse(raw); } catch(e){ return false; }
+    if(!s) return false;
+    state.photos = Array.isArray(s.photos) ? s.photos.slice(0,3) : [];
+    state.song = typeof s.song === 'string' ? s.song : '';
+    state.password = typeof s.password === 'string' ? s.password : '';
+    state.brief = typeof s.brief === 'string' ? s.brief : '';
+    state.published = typeof s.published === 'string' ? s.published : '';
+    if(s.t) thread.innerHTML = s.t;
+    if(state.password) pwInput.value = state.password;
+    drawChips();
+    if(s.html) showPreview(s.html, true);
+    if(state.published) showPub(state.published, false);
+    else if(s.html) setState('جاهز');
+    if(s.hadSong && !state.song) addAi('ملاحظة: الأغنية كانت كبيرة على الحفظ — ارفعها تاني قبل النشر.');
+    scrollDown();
+    return true;
+  }
+
+  if(!restore()){
+    addAi('أهلًا 👋 اكتب لمين الصفحة وإيه المناسبة — جملة واحدة عادية زي ما بتحكي لحد. أنا هصمم صفحة كاملة، وبعدها تعدّل معايا بكلامك.');
+    addSys('مفيش تسجيل ولا دفع. الصفحة بتتنشر بكلمتك إنت.');
+  }
 })();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}</script>
