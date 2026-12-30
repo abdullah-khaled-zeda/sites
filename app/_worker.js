@@ -23,6 +23,8 @@ const CORS = {
   'Access-Control-Max-Age': '86400',
 };
 
+const BUILD = '2026-12-30-reveal-guard';
+
 const ALLOWED_TOPICS = ['حب', 'فرح', 'خطوبة', 'جواز', 'زواج', 'عيد ميلاد', 'ميلاد', 'ذكرى', 'سنوية',
   'عيد الأم', 'أم', 'تهنئة', 'مبروك', 'اعتذار', 'أسف', 'ارتباط', 'مناسبة', 'عيد', 'خطوبة'];
 const BIZ_WORDS = ['مطعم', 'عيادة', 'شركة', 'محل', 'منيو', 'أسعار', 'منتجات', 'خدماتنا', 'فاتورة'];
@@ -31,7 +33,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
-    if (url.pathname === '/api/health') return json({ ok: true });
+    if (url.pathname === '/api/health') return json({ ok: true, v: BUILD });
     if (url.pathname === '/api/owner' && request.method === 'POST') {
       try {
         return await ownerList(request, env);
@@ -321,7 +323,8 @@ async function publish(request, env) {
   const limit = await checkLimits(env, request, body);
   if (limit) return json({ error: limit }, 429);
   const id = slug();
-  let finalHtml = ensurePhotos(html, Array.isArray(body.photos) ? body.photos.length : 0);
+  let withPhotos = ensurePhotos(html, Array.isArray(body.photos) ? body.photos.length : 0);
+  let finalHtml = withPhotos.indexOf('mwq-gate') > -1 ? fixReveal(withPhotos) : finishPage(withPhotos);
   const song = typeof body.song === 'string' && body.song.length > 200 ? body.song : '';
   let songBytes = null;
   if (song) {
@@ -386,14 +389,14 @@ ${html.slice(0, 60000)}
   const raw = await gemini(env, prompt, { system: CRAFT, temperature: 0.6, maxTokens: 12000 });
   const out = stripFences(raw);
   if (out.length < 2000 || !/<\/html>/i.test(out)) return json({ error: 'التعديل رجع ناقص، جرّب تاني.' }, 502);
-  const finalHtml = injectGate(out, password);
+  const finalHtml = injectGate(finishPage(out), password);
   return json({ html: finalHtml, problems: validate(finalHtml) });
 }
 
 const GATE_MARK = 'data-mawqe3-gate';
 function injectGate(html, password) {
-  if (html.includes(GATE_MARK)) return html;
-  if (/type=["']password["']/i.test(html)) return html;
+  if (html.includes(GATE_MARK) || html.includes('id="mwq-gate"')) return html;
+  html = stripFakePasswords(html);
   const gate = `
 <div ${GATE_MARK} id="mwq-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 30% 20%,#3a1a2a,#1a0d14 70%);font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl">
   <form id="mwq-form" style="width:100%;max-width:380px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:28px 22px;text-align:center;color:#fff;box-shadow:0 30px 70px rgba(0,0,0,.45)">
@@ -429,6 +432,8 @@ function validate(html) {
     if (!/fonts\.googleapis|fonts\.gstatic|wa\.me|maps\.google/.test(m)) p.push('طلب خارجي: ' + m.slice(0, 60));
   }
   if (!low.includes('prefers-reduced-motion')) p.push('مفيش احترام لتقليل الحركة');
+  const hidesContent = /\.(reveal|reveal-on-scroll|fade-in|fade-up)[^{]*\{[^}]*opacity\s*:\s*0/i.test(html);
+  if (hidesContent && !/IntersectionObserver/i.test(html)) p.push('أقسام مخفية بـopacity:0 ومفيش سكربت IntersectionObserver بيفتحها');
   const body = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
   const words = (body.match(/[\u0600-\u06FF]+/g) || []).length;
   if (words < 220) p.push('الكلام قليل جدًا للصفحة (' + words + ' كلمة)');
@@ -456,6 +461,49 @@ ${problems.length ? '- المشاكل التقنية دي لازم تتصلح: '
 
   const fixed = stripCode(await gemini(env, prompt, { system: CRAFT, temperature: 0.55 }));
   return fixed.length > 3000 ? fixed : html;
+}
+
+
+/* ---------------- تصليح بعد التوليد ---------------- */
+
+// كشف عند التمرير: لو الموديل كتب عناصر مخفية بـopacity:0 مستنية كلاس،
+// لازم فيه سكربت بيفتحها. بنحطه هنا مهما الموديل نسي، عشان الصفحة متطلعش فاضية.
+const REVEAL_MARK = 'data-mwq-reveal';
+
+function fixReveal(html) {
+  if (html.indexOf(REVEAL_MARK) > -1) return html;
+  const needs =
+    /class\s*=\s*["'][^"']*(reveal|fade-in|fade-up|animate-in|appear)/i.test(html) ||
+    /data-reveal/i.test(html) ||
+    /\.(reveal|reveal-on-scroll|fade-in|fade-up)[^{]*\{[^}]*opacity\s*:\s*0/i.test(html);
+  if (!needs) return html;
+  const s = `<script ${REVEAL_MARK}>(function(){`
+    + `if(window.__mwqReveal)return;window.__mwqReveal=1;`
+    + `var SEL='.reveal,.reveal-on-scroll,.fade-in,.fade-up,.animate-in,[data-reveal],[data-animate]';`
+    + `var CLS=['active','in','is-visible','revealed','visible'];`
+    + `function open(el){if(!el||el.__mwqShown)return;el.__mwqShown=1;`
+    + `try{for(var i=0;i<CLS.length;i++){el.classList.add(CLS[i]);}}catch(e){}`
+    + `try{el.style.opacity='';el.style.transform='';el.style.visibility='';}catch(e){}}`
+    + `function hid(el){try{var c=getComputedStyle(el);return parseFloat(c.opacity||'1')<0.06||c.visibility==='hidden';}catch(e){return false;}}`
+    + `var els=[];try{els=[].slice.call(document.querySelectorAll(SEL));}catch(e){return;}`
+    + `if(!els.length)return;`
+    + `if(!('IntersectionObserver' in window)){for(var i=0;i<els.length;i++)open(els[i]);return;}`
+    + `var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){open(es[i].target);io.unobserve(es[i].target);}}},{threshold:0.06,rootMargin:'0px 0px -3% 0px'});`
+    + `for(var i=0;i<els.length;i++)io.observe(els[i]);`
+    + `function sweep(){for(var i=0;i<els.length;i++){var el=els[i];if(el.__mwqShown)continue;var r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight*0.96&&hid(el))open(el);}}`
+    + `setTimeout(sweep,500);setTimeout(sweep,1500);setTimeout(sweep,3000);`
+    + `window.addEventListener('scroll',sweep,{passive:true});window.addEventListener('resize',sweep,{passive:true});`
+    + `})();<\/script>`;
+  return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, s + '</body>') : html + s;
+}
+
+// باب كلمة السر بيتحط من السيرفر — أي input password جاي من الموديل ديكور بيكسر الباب الحقيقي
+function stripFakePasswords(html) {
+  return String(html).replace(/<input\b[^>]*type\s*=\s*["']?password["']?[^>]*>/gi, '');
+}
+
+function finishPage(html) {
+  return fixReveal(stripFakePasswords(html));
 }
 
 /* ---------------- النشر ---------------- */
@@ -515,7 +563,7 @@ async function generate(request, env) {
   const html = await writePage(env, brief, password, photos.length, plan);
   const reviewed = await reviewAndFix(env, html, brief);
 
-  const finalHtml = reviewed;
+  const finalHtml = finishPage(reviewed);
   if (body.preview) return json({ html: await encryptPage(finalHtml, password), password, problems: validate(finalHtml) });
   const id = slug();
   const files = [{ path: `${id}/index.html`, bytes: new TextEncoder().encode(finalHtml), msg: 'page ' + id }];
@@ -580,6 +628,8 @@ const CRAFT = `أنت مصمم صفحات شخصية عربي محترف (art di
 5. الحجم أقل من 120KB من غير الصور.
 6. اكسسيبيلتي: alt لكل صورة، aria-label للأزرار الأيقونية، prefers-reduced-motion، مناطق لمس 44px.
 7. أداء: width/height وloading="lazy" للصور (الهيرو fetchpriority="high").
+8. أي عنصر مخفي بـopacity:0 (زي .reveal) لازم السكربت اللي بيفتحه (IntersectionObserver بيضيف active) يكون مكتوب كامل في نفس الملف. الأفضل: المحتوى ظاهر افتراضيًا والحركة تحسين فوقه — صفحة فاضية أسوأ من صفحة ساكنة.
+9. ممنوع أي صندوق كلمة سر أو زرار «افتح» بيفتح الصفحة — الباب بيتحط تلقائي بعد التوليد.
 
 ## الهوية
 - كل مناسبة ليها مزاج مختلف: حب = خمري/وردي/ذهبي دافي · فرح = كريمي وذهبي · عيد ميلاد = فاتح مرح · عيد الأم = حنيني · اعتذار = هادي.
