@@ -23,7 +23,7 @@ const CORS = {
   'Access-Control-Max-Age': '86400',
 };
 
-const BUILD = '2026-12-30-guard2';
+const BUILD = '2026-12-30-stream';
 
 const ALLOWED_TOPICS = ['حب', 'فرح', 'خطوبة', 'جواز', 'زواج', 'عيد ميلاد', 'ميلاد', 'ذكرى', 'سنوية',
   'عيد الأم', 'أم', 'تهنئة', 'مبروك', 'اعتذار', 'أسف', 'ارتباط', 'مناسبة', 'عيد', 'خطوبة'];
@@ -51,6 +51,13 @@ export default {
     if (url.pathname === '/api/refine' && request.method === 'POST') {
       try {
         return await refine(request, env);
+      } catch (e) {
+        return json({ error: friendly(e) }, e && e.busy ? 429 : 500);
+      }
+    }
+    if (url.pathname === '/api/generate/stream' && request.method === 'POST') {
+      try {
+        return await generateStream(request, env);
       } catch (e) {
         return json({ error: friendly(e) }, e && e.busy ? 429 : 500);
       }
@@ -389,7 +396,7 @@ ${html.slice(0, 60000)}
   const raw = await gemini(env, prompt, { system: CRAFT, temperature: 0.6, maxTokens: 12000 });
   const out = stripFences(raw);
   if (out.length < 2000 || !/<\/html>/i.test(out)) return json({ error: 'التعديل رجع ناقص، جرّب تاني.' }, 502);
-  const finalHtml = injectGate(finishPage(out), password);
+  const finalHtml = finishPage(out);
   return json({ html: finalHtml, problems: validate(finalHtml) });
 }
 
@@ -587,6 +594,103 @@ ${html.slice(0, 60000)}`;
   return { html: fixed, mode: 'full-fallback' };
 }
 
+
+/* ---------------- توليد متدفّق: المستخدم يشوف الصفحة وهي بتتبني ---------------- */
+
+async function geminiStream(env, prompt, system, onChunk) {
+  const chain = String(env.MODEL || 'gemini-3.5-flash').split(',').map((x) => x.trim()).filter(Boolean);
+  if (!chain.length) chain.push('gemini-3.5-flash');
+  let lastErr = null;
+  for (const model of chain) {
+    let acc = '';
+    try {
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.95, maxOutputTokens: 60000, topP: 0.95, thinkingConfig: { thinkingBudget: 0 } },
+      };
+      if (system) body.systemInstruction = { parts: [{ text: system }] };
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${env.GEMINI_KEY}`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      );
+      if (!r.ok || !r.body) { lastErr = new Error('stream ' + r.status); continue; }
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf('\n')) > -1) {
+          const line = buf.slice(0, idx).trim();
+          buf = buf.slice(idx + 1);
+          if (line.indexOf('data:') !== 0) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === '[DONE]') continue;
+          try {
+            const j = JSON.parse(payload);
+            const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+            const t = parts.map((x) => x.text || '').join('');
+            if (t) { acc += t; try { onChunk(t); } catch (e) {} }
+          } catch (e) {}
+        }
+      }
+      if (acc.trim().length > 500) return acc;
+      lastErr = new Error('stream empty');
+    } catch (e) { lastErr = e; }
+    if (acc.trim().length > 500) return acc;
+  }
+  throw lastErr || new Error('stream failed');
+}
+
+async function generateStream(request, env) {
+  const body = await request.json();
+  const brief = String(body.brief || '').trim().slice(0, 1200);
+  if (brief.length < 4) return json({ error: 'اكتبلي جملة عن المناسبة الأول 🙂' }, 400);
+  if (offTopic(brief)) return json({ error: 'أنا بعمل صفحات حب ومناسبات بس.' }, 400);
+  const limit = await checkLimits(env, request, body);
+  if (limit) return json({ error: limit }, 429);
+
+  const password = String(body.password || '').trim().slice(0, 40) || 'بحبك';
+  const photos = Array.isArray(body.photos) ? body.photos.slice(0, 4) : [];
+
+  const enc = new TextEncoder();
+  const ts = new TransformStream();
+  const w = ts.writable.getWriter();
+  const send = (obj) => w.write(enc.encode('data: ' + JSON.stringify(obj) + '\n\n')).catch(() => {});
+
+  (async () => {
+    const t0 = Date.now();
+    try {
+      await send({ t: 'phase', v: 'plan' });
+      const plan = await makePlan(env, brief, password, photos.length);
+      const t1 = Date.now();
+      await send({ t: 'phase', v: 'write' });
+      const html = stripCode(await geminiStream(env, writePrompt(brief, password, photos.length, plan), CRAFT, (chunk) => {
+        send({ t: 'delta', v: chunk });
+      }));
+      const t2 = Date.now();
+      if (html.length < 2000 || !/<\/html>/i.test(html)) throw new Error('short page');
+      await send({ t: 'phase', v: 'review' });
+      const rev = await reviewFast(env, html, brief);
+      const t3 = Date.now();
+      const finalHtml = finishPage(rev.html);
+      const timings = { plan: t1 - t0, write: t2 - t1, review: t3 - t2, total: Date.now() - t0, reviewMode: rev.mode };
+      try { console.log('mawqe3-timings ' + JSON.stringify(timings)); } catch (e) {}
+      await send({ t: 'done', html: finalHtml, password, problems: validate(finalHtml), timings });
+    } catch (e) {
+      try { await send({ t: 'error', v: friendly(e) }); } catch (_) {}
+    } finally {
+      try { await w.close(); } catch (_) {}
+    }
+  })();
+
+  return new Response(ts.readable, {
+    headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', ...CORS },
+  });
+}
+
 /* ---------------- النشر ---------------- */
 function slug() {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -683,7 +787,7 @@ async function makePlan(env, brief, password, photoCount) {
   }
 }
 
-async function writePage(env, brief, password, photoCount, plan) {
+function writePrompt(brief, password, photoCount, plan) {
   const photos = photoCount
     ? `صور المستخدم على المسارات: ${Array.from({ length: photoCount }, (_, i) => `img/p${i + 1}.jpg`).join(', ')}`
     : 'مفيش صور — استخدم SVG/CSS art ترسمه بنفسك.';
@@ -700,7 +804,11 @@ ${photos}
 متعملش إنت أي باب أو شاشة باسوورد ولا input من نوع password — الباب بيتحط تلقائي بعد التوليد. اكتب الصفحة كأنها مفتوحة.
 
 اكتب الملف كامل دلوقتي.`;
-  return stripCode(await gemini(env, prompt, { system: CRAFT, temperature: 0.95, maxTokens: 60000 }));
+  return prompt;
+}
+
+async function writePage(env, brief, password, photoCount, plan) {
+  return stripCode(await gemini(env, writePrompt(brief, password, photoCount, plan), { system: CRAFT, temperature: 0.95, maxTokens: 60000 }));
 }
 
 /* ---------------- عقيدة التصميم ---------------- */
